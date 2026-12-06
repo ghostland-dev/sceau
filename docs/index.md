@@ -24,7 +24,7 @@ Suite 1 is what `keygen` selects when `-suite` is omitted. Suite 2 uses ML-KEM-1
 ## Pages
 
 - [Why](why.md) is the problem the container is for, and what it refuses to be.
-- [Usage](usage.md) explains the command, the files it writes, and the exit codes.
+- [Usage](usage.md) explains the command, the files it writes, the exit codes, and the [downloads](usage.md#download).
 - [Format](format.md) is the byte layout. An implementation can be written from that page alone.
 - [Design](design.md) walks through encryption and decryption, then records what happens if each field is changed.
 - [Threat model](threat-model.md) states which adversaries are in scope.

@@ -94,17 +94,19 @@ The suffix `.sceau` is a convention. The format is recognized by the magic `SCEA
 
 `sceau version` writes the version number to standard output.
 
-## Prebuilt binaries
+## Download
 
-Linux, macOS, and Windows are built, each for amd64 and arm64. 32-bit systems are not.
+Version 0.2.0. Linux, macOS, and Windows, each for amd64 and arm64. 32-bit systems are not built.
 
-```
-make dist
-```
+| System | amd64 | arm64 |
+| --- | --- | --- |
+| Linux | [sceau_0.2.0_linux_amd64.tar.gz](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/sceau_0.2.0_linux_amd64.tar.gz) | [sceau_0.2.0_linux_arm64.tar.gz](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/sceau_0.2.0_linux_arm64.tar.gz) |
+| macOS | [sceau_0.2.0_darwin_amd64.tar.gz](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/sceau_0.2.0_darwin_amd64.tar.gz) | [sceau_0.2.0_darwin_arm64.tar.gz](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/sceau_0.2.0_darwin_arm64.tar.gz) |
+| Windows | [sceau_0.2.0_windows_amd64.zip](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/sceau_0.2.0_windows_amd64.zip) | [sceau_0.2.0_windows_arm64.zip](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/sceau_0.2.0_windows_arm64.zip) |
 
-This writes `dist/sceau_<version>_<os>_<arch>.tar.gz` (`.zip` on Windows) and `dist/SHA256SUMS`. A tag `v<version>` publishes the same files on the [release page](https://github.com/ghostland-dev/sceau/releases). The version printed by `sceau version` is the tag without the leading `v`.
+Checksums for those six files: [SHA256SUMS](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/SHA256SUMS). Check the file before you run a binary you did not compile. Every archive is also listed on the [release page](https://github.com/ghostland-dev/sceau/releases/tag/v0.2.0).
 
-Check the checksum before running a binary you did not compile.
+`make dist` writes the same archives under `dist/`. The name inside the archive is `sceau`, or `sceau.exe` on Windows. `sceau version` prints `0.2.0`.
 
 ## Test
 

@@ -20,7 +20,15 @@ go build -o sceau ./cmd/sceau
 go install github.com/ghostland-dev/sceau/cmd/sceau@v0.2.0
 ```
 
-`make dist` builds archives for Linux, macOS, and Windows (amd64 and arm64) into `dist/`. A release tag publishes those archives.
+Downloads for 0.2.0, with [SHA256SUMS](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/SHA256SUMS):
+
+| System | amd64 | arm64 |
+| --- | --- | --- |
+| Linux | [tar.gz](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/sceau_0.2.0_linux_amd64.tar.gz) | [tar.gz](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/sceau_0.2.0_linux_arm64.tar.gz) |
+| macOS | [tar.gz](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/sceau_0.2.0_darwin_amd64.tar.gz) | [tar.gz](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/sceau_0.2.0_darwin_arm64.tar.gz) |
+| Windows | [zip](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/sceau_0.2.0_windows_amd64.zip) | [zip](https://github.com/ghostland-dev/sceau/releases/download/v0.2.0/sceau_0.2.0_windows_arm64.zip) |
+
+`make dist` builds the same archives into `dist/`.
 
 ## Commands
 
