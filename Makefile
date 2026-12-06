@@ -1,4 +1,4 @@
-.PHONY: test vet fmt build
+.PHONY: test vet fmt build example integration image
 
 test:
 	go test ./...
@@ -10,4 +10,13 @@ fmt:
 	gofmt -w .
 
 build:
-	go build -o sceau ./cmd/sceau
+	CGO_ENABLED=0 go build -trimpath -o sceau ./cmd/sceau
+
+example:
+	cd examples/roundtrip && go build -o /dev/null .
+
+integration: build
+	sh examples/pipeline.sh
+
+image:
+	docker build -t sceau .

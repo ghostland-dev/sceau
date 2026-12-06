@@ -25,3 +25,19 @@ jobs:
         run: test -z "$(gofmt -l .)"
       - run: go test ./...
       - run: go vet ./...
+      - name: library example
+        working-directory: examples/roundtrip
+        run: go build -o /dev/null .
+      - name: pipeline check
+        run: |
+          CGO_ENABLED=0 go build -trimpath -o sceau ./cmd/sceau
+          sh examples/pipeline.sh
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build
+        run: docker build -t sceau .
+      - name: version
+        run: docker run --rm sceau version

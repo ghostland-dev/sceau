@@ -1,0 +1,7 @@
+.git
+docs
+examples
+*.key
+*.pub
+*.sceau
+sceau
