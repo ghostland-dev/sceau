@@ -10,7 +10,7 @@ The primitives are those of the Go standard library. The format carries a versio
 
 ## Build
 
-Go 1.24 or later.
+Go 1.27 or later.
 
 ```
 go build -o sceau ./cmd/sceau

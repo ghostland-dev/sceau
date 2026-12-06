@@ -8,7 +8,7 @@ redirect_from:
 
 # Usage
 
-Go 1.24 or later. The module has no dependency outside the standard library.
+Go 1.27 or later. The module has no dependency outside the standard library. ML-DSA, used by `sign`, arrived in Go 1.27.
 
 ## Install
 
@@ -47,12 +47,26 @@ sceau decrypt -key alice.key -pass-file pass.txt -in note.sceau -out note.txt
 
 The public key stays in the clear. Decrypting without `-pass-file` fails when the private key is encrypted. The wrapping is PBKDF2-HMAC-SHA-384 with 210000 iterations, then AES-256-GCM. See [Format](format.md).
 
+## Sign
+
+A container does not name its sender. A detached ML-DSA-65 signature does. The key is not an encryption key.
+
+```
+sceau keygen -sign -out alice
+sceau sign -key alice.key -in note.sceau -out note.sig
+sceau verify -pub alice.pub -in note.sceau -sig note.sig
+```
+
+`verify` exits 1 when the file and the signature disagree. `-pass-file` works on a signing key the same way it does on an encryption key. The signature is deterministic. SLH-DSA is not available: Go 1.27 ships ML-DSA and does not ship SLH-DSA.
+
 ## Encrypt and decrypt
 
 ```
 sceau encrypt -pub alice.pub -in note.txt -out note.sceau
 sceau decrypt -key alice.key -in note.sceau -out note.txt
 ```
+
+Repeat `-pub` to seal one file for several recipients. One `-pub` stays version 1. Two or more write version 2, up to 16. Each recipient decrypts with their own private key. The plaintext is encrypted once.
 
 Without `-in`, sceau reads standard input. Without `-out`, it writes standard output.
 

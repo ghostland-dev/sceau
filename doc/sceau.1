@@ -4,6 +4,7 @@ sceau \- encrypt a file to a hybrid public key
 .SH SYNOPSIS
 .B sceau keygen
 [\fB\-suite\fR \fI1|2\fR]
+[\fB\-sign\fR]
 [\fB\-pass-file\fR \fIfile\fR]
 .B \-out
 .I prefix
@@ -11,6 +12,7 @@ sceau \- encrypt a file to a hybrid public key
 .B sceau encrypt
 .B \-pub
 .I key.pub
+[\fB\-pub\fR \fIkey.pub\fR ...]
 [\fB\-in\fR \fIfile\fR]
 [\fB\-out\fR \fIfile\fR]
 .br
@@ -20,6 +22,20 @@ sceau \- encrypt a file to a hybrid public key
 [\fB\-pass-file\fR \fIfile\fR]
 [\fB\-in\fR \fIfile\fR]
 [\fB\-out\fR \fIfile\fR]
+.br
+.B sceau sign
+.B \-key
+.I key.key
+[\fB\-pass-file\fR \fIfile\fR]
+[\fB\-in\fR \fIfile\fR]
+[\fB\-out\fR \fIfile\fR]
+.br
+.B sceau verify
+.B \-pub
+.I key.pub
+[\fB\-in\fR \fIfile\fR]
+.B \-sig
+.I file
 .br
 .B sceau version
 .SH DESCRIPTION
@@ -36,6 +52,12 @@ This program is a prototype. It has not been audited.
 .BR \-suite " " \fI1|2\fR
 Suite selected by
 .BR keygen .
+.TP
+.B \-sign
+With
+.BR keygen ,
+write an ML-DSA-65 signing key. Do not combine it with
+.BR \-suite .
 .TP
 .BI \-out " prefix or file"
 For

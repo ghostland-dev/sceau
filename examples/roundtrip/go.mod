@@ -1,6 +1,6 @@
 module github.com/ghostland-dev/sceau/examples/roundtrip
 
-go 1.24
+go 1.27
 
 require github.com/ghostland-dev/sceau v0.1.1
 

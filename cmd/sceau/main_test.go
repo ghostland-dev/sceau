@@ -179,6 +179,23 @@ func TestCLIPassword(t *testing.T) {
 	}
 }
 
+func TestCLISign(t *testing.T) {
+	dir := t.TempDir()
+	prefix := filepath.Join(dir, "alice")
+	run(t, "keygen", "-sign", "-out", prefix)
+	msg := filepath.Join(dir, "note")
+	if err := os.WriteFile(msg, []byte("note\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	sig := filepath.Join(dir, "note.sig")
+	run(t, "sign", "-key", prefix+".key", "-in", msg, "-out", sig)
+	run(t, "verify", "-pub", prefix+".pub", "-in", msg, "-sig", sig)
+	bad := exec.Command(bin(t), "verify", "-pub", prefix+".pub", "-in", prefix+".pub", "-sig", sig)
+	if err := bad.Run(); err == nil {
+		t.Fatal("verify accepted a different file")
+	}
+}
+
 func TestCLIVersionAndUsage(t *testing.T) {
 	out := run(t, "version")
 	if !bytes.Equal(out, []byte(version+"\n")) {

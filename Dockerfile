@@ -3,11 +3,11 @@
 # The default user is nonroot (uid 65532), which cannot read a mode 0600 key
 # owned by someone else.
 
-FROM golang:1.24-bookworm AS build
+FROM golang:1.27-bookworm AS build
 
 WORKDIR /src
 COPY go.mod ./
-COPY doc.go format.go kdf.go keys.go stream.go suites.go ./
+COPY *.go ./
 COPY cmd ./cmd
 
 ENV CGO_ENABLED=0

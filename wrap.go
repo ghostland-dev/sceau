@@ -16,6 +16,8 @@ const (
 
 	// KeyKindEncrypt is the kind byte in front of an encryption private key.
 	KeyKindEncrypt byte = 1
+	// KeyKindSign is the kind byte in front of an ML-DSA signing seed.
+	KeyKindSign byte = 2
 
 	// PassIterations is the PBKDF2-HMAC-SHA-384 count the command writes.
 	// OWASP's 2023 figure for the SHA-512 family is 210000.

@@ -6,9 +6,11 @@ description: "Byte layout of a sceau container, version 1."
 
 # Format
 
-This page is the specification of container version 1. A reader rejects a version or a suite it does not know. Multi-byte integers are big-endian. Lengths are in bytes.
+This page is the specification of the container. A reader rejects a version or a suite it does not know. Multi-byte integers are big-endian. Lengths are in bytes.
 
-Nothing outside this page is part of the format. Suite names, the HKDF label, and the lengths below are fixed for version 1. Changing them requires a new version.
+One recipient is version 1. Several recipients are version 2. Version 1 is unchanged: a file written by version 1 still opens, and a version 1 reader rejects version 2.
+
+Nothing outside this page is part of the format. Suite names, the HKDF labels, and the lengths below are fixed. Changing them requires a new version.
 
 ## Header
 
@@ -44,6 +46,32 @@ For suite 2 the ML-KEM-1024 ciphertext is 1568 bytes, so the header is 1692 byte
 </figure>
 
 The whole header is the associated data of every AES-GCM chunk.
+
+## Version 2
+
+Version 2 carries one payload key and one wrap per recipient. The payload key is 32 random bytes. It is the AES-256 key of the chunks. It is not derived. Each wrap uses a fresh hybrid exchange and HKDF-SHA-384, with the label `sceau v2` instead of `sceau v1`. The five length-prefixed fields are the same as version 1: suite name, ML-KEM ciphertext, ephemeral point, recipient encapsulation key, recipient P-384 point.
+
+| Field | Size | Contents |
+| --- | --- | --- |
+| magic | 5 | `SCEAU` |
+| version | 1 | `2` |
+| count | 2 | recipients, from 1 to 16 |
+| recipient | repeated | one record, below |
+| chunk size | 4 | same bounds as version 1; the writer stores 65536 |
+
+A recipient record:
+
+| Field | Size | Contents |
+| --- | --- | --- |
+| suite | 1 | `1` or `2` |
+| ML-KEM ciphertext | 1088 or 1568 | encapsulation to that recipient |
+| ephemeral key | 97 | uncompressed P-384 point |
+| salt | 16 | random |
+| wrap | 48 | AES-256-GCM of the 32-byte payload key, tag included |
+
+Recipients may use different suites. The wrap nonce is 12 zero bytes. The wrap key is used once. Associated data for the wrap is the record up to, but not including, the wrap itself. Associated data for every chunk is the whole header, so reordering recipients fails the payload tag.
+
+A private key opens the first record of its suite whose wrap authenticates. Any other key fails closed.
 
 ## Chunks
 
@@ -127,6 +155,23 @@ The plaintext is a kind byte, then the clear private body. Kind `1` is an encryp
 
 Argon2id is not used. It is not in the Go standard library, and this program does not carry its own copy.
 
+## Signature
+
+A signature is a separate file. It is not appended to the container: trailing bytes on a container still fail decryption. `sign` reads the container bytes and writes this file. The signature is deterministic ML-DSA-65 (FIPS 204). The context string is `sceau container`.
+
+| Field | Size | Contents |
+| --- | --- | --- |
+| magic | 5 | `SCEAU` |
+| version | 1 | `1` |
+| kind | 1 | `1`, a signature |
+| parameter | 1 | `1`, ML-DSA-65 |
+| public key | 1952 | ML-DSA-65 public key |
+| signature | 3309 | ML-DSA-65 signature of the container |
+
+The file is 4269 bytes. Verification requires the signing public key as well as this file. The embedded public key must be equal to the one supplied. SLH-DSA is not in this file: the Go standard library does not implement it.
+
+A signing key, type `SCEAU SIGNING KEY`, is the parameter byte `1` and the 32-byte ML-DSA seed. The public key, type `SCEAU SIGNING PUBLIC KEY`, is the parameter byte and the 1952-byte key. An encrypted signing key uses `SCEAU ENCRYPTED KEY` with kind `2`, then those 33 bytes.
+
 ## Outside the container
 
-The file name is not authenticated. The container carries no sender signature, no identity, and no timestamp.
+The file name is not authenticated. The container itself carries no sender identity and no timestamp. A detached signature, checked with `verify`, is how a recipient learns who sealed the bytes.

@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/ghostland-dev/sceau"
 )
@@ -31,6 +32,10 @@ func main() {
 		exit(cmdEncrypt(os.Args[2:]))
 	case "decrypt":
 		exit(cmdDecrypt(os.Args[2:]))
+	case "sign":
+		exit(cmdSign(os.Args[2:]))
+	case "verify":
+		exit(cmdVerify(os.Args[2:]))
 	default:
 		usage()
 	}
@@ -50,11 +55,15 @@ Commands:
   keygen     generate a key pair
   encrypt    encrypt to a public key
   decrypt    decrypt with a private key
+  sign       sign a file with ML-DSA-65
+  verify     check a detached signature
   version    print the version
 
-  sceau keygen [-suite 1|2] [-pass-file file] -out prefix
-  sceau encrypt -pub file.pub [-in file] [-out file]
+  sceau keygen [-suite 1|2] [-sign] [-pass-file file] -out prefix
+  sceau encrypt -pub file.pub [-pub file.pub ...] [-in file] [-out file]
   sceau decrypt -key file.key [-pass-file file] [-in file] [-out file]
+  sceau sign -key file.key [-pass-file file] [-in file] [-out file]
+  sceau verify -pub file.pub [-in file] -sig file
 
 Suite 1, the default, is ML-KEM-768 and ECDH P-384.
 Suite 2 is ML-KEM-1024 and ECDH P-384.
@@ -81,13 +90,25 @@ func parseFlags(fs *flag.FlagSet, args []string, help string) error {
 func cmdKeygen(args []string) error {
 	fs := flag.NewFlagSet("keygen", flag.ContinueOnError)
 	suite := fs.Int("suite", int(sceau.SuiteMLKEM768P384), "suite, 1 or 2")
+	sign := fs.Bool("sign", false, "generate an ML-DSA-65 signing key")
 	out := fs.String("out", "", "prefix of the key files")
 	passFile := fs.String("pass-file", "", "password file for the private key")
-	if err := parseFlags(fs, args, "usage: sceau keygen [-suite 1|2] [-pass-file file] -out prefix\n"); err != nil {
+	if err := parseFlags(fs, args, "usage: sceau keygen [-suite 1|2] [-sign] [-pass-file file] -out prefix\n"); err != nil {
 		return err
 	}
 	if *out == "" {
 		return errors.New("-out is required")
+	}
+	if *sign {
+		fs.Visit(func(f *flag.Flag) {
+			if f.Name == "suite" {
+				*suite = -1
+			}
+		})
+		if *suite == -1 {
+			return errors.New("-suite does not apply to a signing key")
+		}
+		return writeSigningKey(*out, *passFile)
 	}
 	if *suite < 0 || *suite > 255 {
 		return fmt.Errorf("unknown suite %d", *suite)
@@ -121,27 +142,41 @@ func cmdKeygen(args []string) error {
 	return nil
 }
 
+type repeated []string
+
+func (r *repeated) String() string { return strings.Join(*r, ", ") }
+
+func (r *repeated) Set(v string) error {
+	*r = append(*r, v)
+	return nil
+}
+
 func cmdEncrypt(args []string) error {
 	fs := flag.NewFlagSet("encrypt", flag.ContinueOnError)
-	pubPath := fs.String("pub", "", "public key")
+	var pubs repeated
+	fs.Var(&pubs, "pub", "recipient public key; repeat for another recipient")
 	in := fs.String("in", "", "input file")
 	out := fs.String("out", "", "output file")
-	if err := parseFlags(fs, args, "usage: sceau encrypt -pub file.pub [-in file] [-out file]\n"); err != nil {
+	if err := parseFlags(fs, args, "usage: sceau encrypt -pub file.pub [-pub file.pub ...] [-in file] [-out file]\n"); err != nil {
 		return err
 	}
-	if *pubPath == "" {
+	if len(pubs) == 0 {
 		return errors.New("-pub is required")
 	}
-	kb, err := os.ReadFile(*pubPath)
-	if err != nil {
-		return err
-	}
-	pub, err := sceau.ParsePublic(kb)
-	if err != nil {
-		return err
+	keys := make([]*sceau.PublicKey, 0, len(pubs))
+	for _, path := range pubs {
+		kb, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		pub, err := sceau.ParsePublic(kb)
+		if err != nil {
+			return err
+		}
+		keys = append(keys, pub)
 	}
 	return withIO(*in, *out, func(r io.Reader, w io.Writer) error {
-		return sceau.Encrypt(w, r, pub)
+		return sceau.EncryptTo(w, r, keys)
 	})
 }
 
@@ -257,6 +292,141 @@ func (s *sink) finish(ok bool) error {
 		return err
 	}
 	return os.Chmod(s.dst, 0o600)
+}
+
+func writeSigningKey(prefix, passFile string) error {
+	priv, pub, err := sceau.GenerateSigningKey()
+	if err != nil {
+		return err
+	}
+	keyPEM := sceau.MarshalSigningPrivate(priv)
+	if passFile != "" {
+		pw, err := readPassword(passFile)
+		if err != nil {
+			return err
+		}
+		block, _ := pem.Decode(keyPEM)
+		keyPEM, err = sceau.WrapKey(sceau.KeyKindSign, block.Bytes, pw, sceau.PassIterations)
+		clear(pw)
+		if err != nil {
+			return err
+		}
+	}
+	keyPath := prefix + ".key"
+	pubPath := prefix + ".pub"
+	if err := writeNew(keyPath, keyPEM, 0o600); err != nil {
+		return err
+	}
+	if err := writeNew(pubPath, sceau.MarshalSigningPublic(pub), 0o644); err != nil {
+		os.Remove(keyPath)
+		return err
+	}
+	return nil
+}
+
+func cmdSign(args []string) error {
+	fs := flag.NewFlagSet("sign", flag.ContinueOnError)
+	keyPath := fs.String("key", "", "signing key")
+	passFile := fs.String("pass-file", "", "password file, if the signing key is encrypted")
+	in := fs.String("in", "", "file to sign")
+	out := fs.String("out", "", "signature file")
+	if err := parseFlags(fs, args, "usage: sceau sign -key file.key [-pass-file file] [-in file] [-out file]\n"); err != nil {
+		return err
+	}
+	if *keyPath == "" {
+		return errors.New("-key is required")
+	}
+	key, err := loadSigning(*keyPath, *passFile)
+	if err != nil {
+		return err
+	}
+	msg, err := readAll(*in)
+	if err != nil {
+		return err
+	}
+	sig, err := sceau.SignFile(msg, key)
+	if err != nil {
+		return err
+	}
+	if *out == "" {
+		_, err = os.Stdout.Write(sig)
+		return err
+	}
+	return writeNew(*out, sig, 0o644)
+}
+
+func cmdVerify(args []string) error {
+	fs := flag.NewFlagSet("verify", flag.ContinueOnError)
+	pubPath := fs.String("pub", "", "signing public key")
+	in := fs.String("in", "", "file that was signed")
+	sigPath := fs.String("sig", "", "signature file")
+	if err := parseFlags(fs, args, "usage: sceau verify -pub file.pub [-in file] -sig file\n"); err != nil {
+		return err
+	}
+	if *pubPath == "" || *sigPath == "" {
+		return errors.New("-pub and -sig are required")
+	}
+	pubPEM, err := os.ReadFile(*pubPath)
+	if err != nil {
+		return err
+	}
+	pub, err := sceau.ParseSigningPublic(pubPEM)
+	if err != nil {
+		return err
+	}
+	msg, err := readAll(*in)
+	if err != nil {
+		return err
+	}
+	sig, err := os.ReadFile(*sigPath)
+	if err != nil {
+		return err
+	}
+	return sceau.VerifyFile(msg, sig, pub)
+}
+
+func readAll(path string) ([]byte, error) {
+	if path == "" {
+		return io.ReadAll(os.Stdin)
+	}
+	return os.ReadFile(path)
+}
+
+func loadSigning(path, passFile string) (*sceau.SigningKey, error) {
+	kb, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	block, _ := pem.Decode(kb)
+	if block == nil {
+		return nil, errors.New("sceau: invalid PEM key")
+	}
+	switch block.Type {
+	case "SCEAU SIGNING KEY":
+		if passFile != "" {
+			return nil, errors.New("password given for a clear signing key")
+		}
+		return sceau.ParseSigningPrivate(kb)
+	case "SCEAU ENCRYPTED KEY":
+		if passFile == "" {
+			return nil, errors.New("signing key is encrypted; set -pass-file")
+		}
+		pw, err := readPassword(passFile)
+		if err != nil {
+			return nil, err
+		}
+		defer clear(pw)
+		kind, body, err := sceau.UnwrapKey(kb, pw)
+		if err != nil {
+			return nil, err
+		}
+		if kind != sceau.KeyKindSign {
+			return nil, errors.New("not a signing key")
+		}
+		return sceau.ParseSigningPrivate(pem.EncodeToMemory(&pem.Block{Type: "SCEAU SIGNING KEY", Bytes: body}))
+	default:
+		return nil, errors.New("not a signing key")
+	}
 }
 
 func readPassword(path string) ([]byte, error) {

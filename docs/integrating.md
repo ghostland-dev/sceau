@@ -23,7 +23,7 @@ Use the module when the program is already Go and should not shell out. Use the 
 | --- | --- |
 | Module | `github.com/ghostland-dev/sceau` |
 | Command | `github.com/ghostland-dev/sceau/cmd/sceau` |
-| Go | 1.24 or later |
+| Go | 1.27 or later |
 | Container | the `Dockerfile` at the root of the repository |
 
 `go install github.com/ghostland-dev/sceau/cmd/sceau@v0.1.1` installs the tagged command. A container built from a later commit of this repository can be newer than that tag. Record the commit you built.
@@ -48,6 +48,8 @@ import "github.com/ghostland-dev/sceau"
 | `SuiteMLKEM768P384` | Suite 1. This is the suite `keygen` uses when `-suite` is omitted. |
 | `SuiteMLKEM1024P384` | Suite 2. |
 | `ChunkSize` | 65536. `Encrypt` always writes this chunk size. |
+| `EncryptTo` | One public key writes version 1. Several write version 2. |
+| `GenerateSigningKey`, `SignFile`, `VerifyFile` | Detached ML-DSA-65 signature of the container bytes. |
 
 `Encrypt` and `Decrypt` do not modify the key struct passed in. They read `crypto/rand` for the encapsulation, the ephemeral key, and the salt. If the reader fails, encryption stops and the writer may already hold a header and some chunks. Treat that output as incomplete.
 
@@ -85,7 +87,7 @@ Keep `alice.key` on the recipient. A container image, a CI log, and a process li
 
 A new pair does not open old files. Keep the old private key until every file sealed to it has been re-encrypted or destroyed. There is no command that changes the recipient of an existing container.
 
-One container has one recipient. To address two public keys, encrypt twice. The two ciphertexts will not match. Encryption is not deterministic: the same plaintext and the same public key produce a different container each time, because the encapsulation, the ephemeral key, and the salt are new.
+One `-pub` writes version 1. Repeat `-pub` to write version 2, up to 16 recipients, including a mix of suite 1 and suite 2. The payload is encrypted once. Each recipient gets a separate wrap of that key. A recipient not on the list cannot open the file. Encryption is not deterministic: the same plaintext and the same public keys produce a different container each time.
 
 ## Command
 

@@ -15,12 +15,13 @@ redirect_from:
 - AES-256-GCM chunks, with a version and a suite in the header
 - `keygen`, `encrypt`, and `decrypt`
 - a password on the private key, PBKDF2-HMAC-SHA-384 then AES-256-GCM
-- tests for round trips, tampering, truncation, and a wrong key
+- one container for up to 16 recipients (version 2)
+- detached ML-DSA-65 signatures
+- tests for round trips, tampering, truncation, a wrong key, and a bad signature
 
 ## Planned
 
-- sign files with both ML-DSA and SLH-DSA, so a lattice assumption and a hash assumption are both required
-- more than one recipient in one container
+- a second signature, SLH-DSA, beside ML-DSA. The Go standard library does not implement SLH-DSA yet, so a signature today rests on ML-DSA alone
 - test vectors published separately from the code, and a longer fuzz of the header parser
 - an HQC suite, once a standard fixes it
 
