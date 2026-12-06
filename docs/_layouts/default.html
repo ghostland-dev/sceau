@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.path == "index.md" %}sceau{% else %}{{ page.title }} · sceau{% endif %}</title>
   <meta name="description" content="{{ page.description | default: site.description | escape }}">
+  <link rel="icon" href="{{ '/assets/logo.svg' | relative_url }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <header class="top">
-    <a class="mark" href="{{ '/' | relative_url }}">sceau</a>
+    <a class="mark" href="{{ '/' | relative_url }}"><img src="{{ '/assets/logo.svg' | relative_url }}" width="28" height="31" alt="">sceau</a>
     <nav aria-label="Documentation">
       <ul>
         <li><a href="{{ '/usage.html' | relative_url }}"{% if page.path == "usage.md" %} aria-current="page"{% endif %}>Usage</a></li>

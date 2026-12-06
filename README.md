@@ -1,3 +1,5 @@
+<img src="docs/assets/logo.svg" width="52" height="57" alt="">
+
 # sceau
 
 `sceau` encrypts a file to a public key. The message key comes from a hybrid exchange, ML-KEM and ECDH P-384, and the payload is encrypted in chunks with AES-256-GCM.

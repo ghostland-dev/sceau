@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 70" role="img" aria-label="sceau">
+  <style>
+    .wax { fill: #8c2f3c; }
+  </style>
+  <defs>
+    <mask id="seal" maskUnits="userSpaceOnUse">
+      <rect width="64" height="70" fill="black"/>
+      <circle cx="32" cy="30" r="26" fill="white"/>
+      <ellipse cx="36" cy="52.5" rx="11" ry="7.5" fill="white"/>
+      <circle cx="32" cy="30" r="19" fill="black"/>
+      <circle cx="32" cy="30" r="15.4" fill="white"/>
+      <path d="M40.2 21.6C35.6 17.2 25.4 18.4 24.2 24.8c-1 5.2 4.2 7.6 9.2 8.8 5.4 1.4 8.6 3.2 8.4 7.2-.2 4.4-4.2 7.2-8.6 6.8-3.6-.4-6.4-2.6-7.6-5.6" fill="none" stroke="black" stroke-width="3.3" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <rect class="wax" width="64" height="70" mask="url(#seal)"/>
+</svg>
