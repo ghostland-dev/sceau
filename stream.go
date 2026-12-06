@@ -1,6 +1,7 @@
 package sceau
 
 import (
+	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/ecdh"
@@ -89,8 +90,12 @@ func Encrypt(w io.Writer, r io.Reader, pub *PublicKey) error {
 	if _, err := w.Write(hdr); err != nil {
 		return err
 	}
+	return sealAll(w, r, aead, hdr)
+}
 
-	// One chunk of lookahead: the final-chunk flag is set before the chunk is sealed.
+// sealAll writes the payload. The final-chunk flag is known before the chunk
+// is sealed, so the reader is one chunk ahead.
+func sealAll(w io.Writer, r io.Reader, aead cipher.AEAD, hdr []byte) error {
 	cur := make([]byte, ChunkSize)
 	next := make([]byte, ChunkSize)
 	defer func() {
@@ -129,6 +134,25 @@ func Encrypt(w io.Writer, r io.Reader, pub *PublicKey) error {
 // truncation, returns ErrAuth. Output written so far is valid only when
 // Decrypt returns nil.
 func Decrypt(w io.Writer, r io.Reader, priv *PrivateKey) error {
+	prefix := make([]byte, 6)
+	if _, err := io.ReadFull(r, prefix); err != nil {
+		return fmt.Errorf("sceau: unreadable header: %w", err)
+	}
+	if !bytes.Equal(prefix[:len(magic)], magic) {
+		return errors.New("sceau: unrecognized format or version")
+	}
+	in := io.MultiReader(bytes.NewReader(prefix), r)
+	switch prefix[5] {
+	case formatVersion:
+		return decryptV1(w, in, priv)
+	case formatVersion2:
+		return decryptV2(w, in, priv)
+	default:
+		return errors.New("sceau: unrecognized format or version")
+	}
+}
+
+func decryptV1(w io.Writer, r io.Reader, priv *PrivateKey) error {
 	hdr, s, ctPQ, epk, salt, chunk, err := readHeader(r)
 	if err != nil {
 		return err
@@ -167,7 +191,10 @@ func Decrypt(w io.Writer, r io.Reader, priv *PrivateKey) error {
 	if err != nil {
 		return err
 	}
+	return openAll(w, r, aead, hdr, chunk)
+}
 
+func openAll(w io.Writer, r io.Reader, aead cipher.AEAD, hdr []byte, chunk int) error {
 	size := chunk + tagLen
 	cur := make([]byte, size)
 	next := make([]byte, size)

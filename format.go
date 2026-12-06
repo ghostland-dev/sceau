@@ -13,8 +13,12 @@ import (
 // writes. A reader accepts any length declared in the header between
 // minChunkSize and maxChunkSize.
 const (
-	formatVersion = 1
-	ChunkSize     = 64 * 1024
+	formatVersion  = 1
+	formatVersion2 = 2
+	ChunkSize      = 64 * 1024
+
+	maxRecipients = 16
+	fileKeyLen    = 32
 
 	saltLen      = 16
 	tagLen       = 16

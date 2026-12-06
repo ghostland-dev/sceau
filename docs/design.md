@@ -27,6 +27,12 @@ The format does not contain a new primitive. A break of confidentiality, with th
 
 The lookahead exists only so the sender knows whether the chunk it is about to seal is the last one. The flag is not stored beside the ciphertext. It is the last byte of the nonce, so a truncated file presents the wrong nonce to GCM.
 
+## Several recipients
+
+`Encrypt` and a single `-pub` write version 1. `EncryptTo` with two or more public keys writes version 2. A 32-byte payload key is drawn at random and used directly as the AES-256 key. For each recipient the sender runs the same ML-KEM and ECDH steps as version 1, derives a wrap key with the label `sceau v2`, and seals the payload key under that wrap. The wrap nonce is twelve zero bytes, and that wrap key is not used again.
+
+A recipient tries each record of their suite. The first wrap that opens yields the payload key. The header, wraps included, is the associated data of the chunks, so a reordered recipient list fails authentication even if a wrap still opens.
+
 ## Decryption, in order
 
 1. Read the fixed prefix: 5 bytes of magic, 1 version byte, 1 suite byte. Reject anything other than `SCEAU`, version 1, and a known suite.
