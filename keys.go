@@ -77,13 +77,18 @@ func MarshalPublic(p *PublicKey) []byte {
 	return pem.EncodeToMemory(&pem.Block{Type: pemPublic, Bytes: b})
 }
 
-// MarshalPrivate encodes the private key as PEM, without encryption.
-func MarshalPrivate(k *PrivateKey) []byte {
+// PrivateBody is the raw encryption private key, without PEM armor.
+func PrivateBody(k *PrivateKey) []byte {
 	b := make([]byte, 1+len(k.PQSeed)+len(k.EC))
 	b[0] = k.Suite
 	copy(b[1:], k.PQSeed)
 	copy(b[1+len(k.PQSeed):], k.EC)
-	return pem.EncodeToMemory(&pem.Block{Type: pemPrivate, Bytes: b})
+	return b
+}
+
+// MarshalPrivate encodes the private key as PEM, without encryption.
+func MarshalPrivate(k *PrivateKey) []byte {
+	return pem.EncodeToMemory(&pem.Block{Type: pemPrivate, Bytes: PrivateBody(k)})
 }
 
 // ParsePublic decodes a PEM public key.

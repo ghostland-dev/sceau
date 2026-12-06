@@ -4,6 +4,7 @@ sceau \- encrypt a file to a hybrid public key
 .SH SYNOPSIS
 .B sceau keygen
 [\fB\-suite\fR \fI1|2\fR]
+[\fB\-pass-file\fR \fIfile\fR]
 .B \-out
 .I prefix
 .br
@@ -16,6 +17,7 @@ sceau \- encrypt a file to a hybrid public key
 .B sceau decrypt
 .B \-key
 .I key.key
+[\fB\-pass-file\fR \fIfile\fR]
 [\fB\-in\fR \fIfile\fR]
 [\fB\-out\fR \fIfile\fR]
 .br
@@ -55,6 +57,10 @@ Public key. Required by
 .BI \-key " file"
 Private key. Required by
 .BR decrypt .
+.TP
+.BI \-pass-file " file"
+Password for an encrypted private key. One trailing newline is removed.
+Without this option a clear key is written and expected.
 .TP
 .BI \-in " file"
 Input file. Without this option,

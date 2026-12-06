@@ -112,7 +112,20 @@ Private key, type `SCEAU PRIVATE KEY`:
 suite (1 byte), ML-KEM seed (64 bytes), P-384 scalar (48 bytes)
 ```
 
-The private key in this format is not encrypted.
+The private key above is not encrypted. A password-protected key is a different block, type `SCEAU ENCRYPTED KEY`.
+
+| Field | Size | Contents |
+| --- | --- | --- |
+| version | 1 | `1` |
+| kdf | 1 | `1`, PBKDF2-HMAC-SHA-384 |
+| iterations | 4 | count, big-endian |
+| salt | 16 | random |
+| nonce | 12 | random |
+| ciphertext | rest | AES-256-GCM, tag included |
+
+The plaintext is a kind byte, then the clear private body. Kind `1` is an encryption key: the same bytes as `SCEAU PRIVATE KEY`. The associated data is every byte before the ciphertext. PBKDF2 (RFC 8018) produces the 32-byte AES key. The command writes 210000 iterations, the OWASP 2023 count for the SHA-512 family. A reader uses the count stored in the block.
+
+Argon2id is not used. It is not in the Go standard library, and this program does not carry its own copy.
 
 ## Outside the container
 

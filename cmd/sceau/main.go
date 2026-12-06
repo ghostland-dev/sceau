@@ -2,6 +2,8 @@
 package main
 
 import (
+	"bytes"
+	"encoding/pem"
 	"errors"
 	"flag"
 	"fmt"
@@ -50,9 +52,9 @@ Commands:
   decrypt    decrypt with a private key
   version    print the version
 
-  sceau keygen [-suite 1|2] -out prefix
+  sceau keygen [-suite 1|2] [-pass-file file] -out prefix
   sceau encrypt -pub file.pub [-in file] [-out file]
-  sceau decrypt -key file.key [-in file] [-out file]
+  sceau decrypt -key file.key [-pass-file file] [-in file] [-out file]
 
 Suite 1, the default, is ML-KEM-768 and ECDH P-384.
 Suite 2 is ML-KEM-1024 and ECDH P-384.
@@ -80,7 +82,8 @@ func cmdKeygen(args []string) error {
 	fs := flag.NewFlagSet("keygen", flag.ContinueOnError)
 	suite := fs.Int("suite", int(sceau.SuiteMLKEM768P384), "suite, 1 or 2")
 	out := fs.String("out", "", "prefix of the key files")
-	if err := parseFlags(fs, args, "usage: sceau keygen [-suite 1|2] -out prefix\n"); err != nil {
+	passFile := fs.String("pass-file", "", "password file for the private key")
+	if err := parseFlags(fs, args, "usage: sceau keygen [-suite 1|2] [-pass-file file] -out prefix\n"); err != nil {
 		return err
 	}
 	if *out == "" {
@@ -93,9 +96,22 @@ func cmdKeygen(args []string) error {
 	if err != nil {
 		return err
 	}
+	keyPEM := sceau.MarshalPrivate(priv)
+	if *passFile != "" {
+		pw, err := readPassword(*passFile)
+		if err != nil {
+			return err
+		}
+		block, _ := pem.Decode(keyPEM)
+		keyPEM, err = sceau.WrapKey(sceau.KeyKindEncrypt, block.Bytes, pw, sceau.PassIterations)
+		clear(pw)
+		if err != nil {
+			return err
+		}
+	}
 	keyPath := *out + ".key"
 	pubPath := *out + ".pub"
-	if err := writeNew(keyPath, sceau.MarshalPrivate(priv), 0o600); err != nil {
+	if err := writeNew(keyPath, keyPEM, 0o600); err != nil {
 		return err
 	}
 	if err := writeNew(pubPath, sceau.MarshalPublic(pub), 0o644); err != nil {
@@ -132,19 +148,16 @@ func cmdEncrypt(args []string) error {
 func cmdDecrypt(args []string) error {
 	fs := flag.NewFlagSet("decrypt", flag.ContinueOnError)
 	keyPath := fs.String("key", "", "private key")
+	passFile := fs.String("pass-file", "", "password file, if the private key is encrypted")
 	in := fs.String("in", "", "input file")
 	out := fs.String("out", "", "output file")
-	if err := parseFlags(fs, args, "usage: sceau decrypt -key file.key [-in file] [-out file]\n"); err != nil {
+	if err := parseFlags(fs, args, "usage: sceau decrypt -key file.key [-pass-file file] [-in file] [-out file]\n"); err != nil {
 		return err
 	}
 	if *keyPath == "" {
 		return errors.New("-key is required")
 	}
-	kb, err := os.ReadFile(*keyPath)
-	if err != nil {
-		return err
-	}
-	priv, err := sceau.ParsePrivate(kb)
+	priv, err := loadPrivate(*keyPath, *passFile)
 	if err != nil {
 		return err
 	}
@@ -244,6 +257,56 @@ func (s *sink) finish(ok bool) error {
 		return err
 	}
 	return os.Chmod(s.dst, 0o600)
+}
+
+func readPassword(path string) ([]byte, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	b = bytes.TrimSuffix(b, []byte("\r\n"))
+	b = bytes.TrimSuffix(b, []byte("\n"))
+	if len(b) == 0 {
+		return nil, errors.New("empty password")
+	}
+	return b, nil
+}
+
+func loadPrivate(path, passFile string) (*sceau.PrivateKey, error) {
+	kb, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	block, _ := pem.Decode(kb)
+	if block == nil {
+		return nil, errors.New("sceau: invalid PEM key")
+	}
+	switch block.Type {
+	case "SCEAU PRIVATE KEY":
+		if passFile != "" {
+			return nil, errors.New("password given for a clear private key")
+		}
+		return sceau.ParsePrivate(kb)
+	case "SCEAU ENCRYPTED KEY":
+		if passFile == "" {
+			return nil, errors.New("private key is encrypted; set -pass-file")
+		}
+		pw, err := readPassword(passFile)
+		if err != nil {
+			return nil, err
+		}
+		defer clear(pw)
+		kind, body, err := sceau.UnwrapKey(kb, pw)
+		if err != nil {
+			return nil, err
+		}
+		if kind != sceau.KeyKindEncrypt {
+			return nil, errors.New("not an encryption key")
+		}
+		return sceau.ParsePrivate(pem.EncodeToMemory(&pem.Block{Type: "SCEAU PRIVATE KEY", Bytes: body}))
+	default:
+		return nil, errors.New("sceau: invalid PEM key")
+	}
 }
 
 func writeNew(path string, data []byte, mode os.FileMode) error {

@@ -79,7 +79,9 @@ The private seed reconstructs the encapsulation key. Anyone who can read the pri
 
 Give `alice.pub` to the senders. How they know it is hers is not in the format. A public key fetched from an untrusted place encrypts the file to whoever holds the matching private key. Sign the public key with a system you already trust, or carry it on a channel you already trust. sceau will not do it.
 
-Keep `alice.key` on the recipient. A container image, a CI log, and a process listing are the wrong places for it. The command takes `-key` as a path, not as the key bytes, so the bytes are not an argument. Prefer a path on a volume with mode `0600`. Back the file up with the same care as the data it opens: a lost private key does not decrypt, and there is no recovery header.
+Keep `alice.key` on the recipient. A container image, a CI log, and a process listing are the wrong places for it. The command takes `-key` as a path, not as the key bytes, so the bytes are not an argument. Prefer a path on a volume with mode `0600`.
+
+`-pass-file` wraps that private key. The file holds the password, and one trailing newline is stripped. The wrap is PBKDF2-HMAC-SHA-384, 210000 iterations, then AES-256-GCM. Opening the key costs about a third of a second. A clear key rejects `-pass-file`. An encrypted key rejects a missing one. Back the file up with the same care as the data it opens: a lost private key does not decrypt, and there is no recovery header.
 
 A new pair does not open old files. Keep the old private key until every file sealed to it has been re-encrypted or destroyed. There is no command that changes the recipient of an existing container.
 

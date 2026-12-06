@@ -36,7 +36,16 @@ sceau keygen -suite 2 -out alice
 | `alice.pub` | public key | `0644` |
 | `alice.key` | private key, unencrypted | `0600` |
 
-The command stops if `alice.pub` or `alice.key` already exists. The private file is not encrypted. Protecting it at rest is left to the operator. See the [threat model](threat-model.md).
+The command stops if `alice.pub` or `alice.key` already exists.
+
+To encrypt the private key, pass a password file. A single trailing newline is removed. The password is not an argument, so it does not appear in the process list.
+
+```
+sceau keygen -out alice -pass-file pass.txt
+sceau decrypt -key alice.key -pass-file pass.txt -in note.sceau -out note.txt
+```
+
+The public key stays in the clear. Decrypting without `-pass-file` fails when the private key is encrypted. The wrapping is PBKDF2-HMAC-SHA-384 with 210000 iterations, then AES-256-GCM. See [Format](format.md).
 
 ## Encrypt and decrypt
 

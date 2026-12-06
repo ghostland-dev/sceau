@@ -14,11 +14,11 @@ redirect_from:
 - HKDF-SHA-384 bound to the ciphertext and the public keys
 - AES-256-GCM chunks, with a version and a suite in the header
 - `keygen`, `encrypt`, and `decrypt`
+- a password on the private key, PBKDF2-HMAC-SHA-384 then AES-256-GCM
 - tests for round trips, tampering, truncation, and a wrong key
 
 ## Planned
 
-- encrypt the private key with a password, using Argon2id
 - sign files with both ML-DSA and SLH-DSA, so a lattice assumption and a hash assumption are both required
 - more than one recipient in one container
 - test vectors published separately from the code, and a longer fuzz of the header parser
