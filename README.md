@@ -34,9 +34,11 @@ Suite 1, the default, is ML-KEM-768 and P-384. Suite 2 is ML-KEM-1024 and P-384.
 
 ## Documentation
 
-Manual, byte layout, and the field-by-field check of the construction: <https://ghostland-dev.github.io/sceau/>.
+Why it exists, the manual, the byte layout, and the field-by-field check: <https://ghostland-dev.github.io/sceau/>.
 
 The same pages are in [`docs/`](docs/). The man page is [`doc/sceau.1`](doc/sceau.1).
+
+A library call, a shell check, and a static image are in [`examples/`](examples/) and the [`Dockerfile`](Dockerfile). The procedure is [Integrating](docs/integrating.md).
 
 ## Tests
 

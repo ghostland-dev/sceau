@@ -73,14 +73,23 @@ and
 write a temporary file in the same directory and rename it only after
 success. On failure the destination is left unchanged.
 .SH "EXIT STATUS"
-0 on success, 1 if the operation fails, 2 if the command or the arguments
-are wrong.
+0 on success.
+.PP
+1 if the operation fails. A missing required option, a bad key, an I/O
+error, and a file that fails authentication all use this status.
+.PP
+2 if the command is missing or unknown, if help is requested, or if a flag
+is not recognized.
 .SH AUTHOR
 Ismail Mouyahada designed and wrote sceau.
 .PP
 .UR https://www.linkedin.com/in/ismail-mouyahada/
 .UE
 .SH "SEE ALSO"
+The reason for the container is
+.IR docs/why.md .
+How to call the library, the command, and the image is
+.IR docs/integrating.md .
 The byte layout is
 .IR docs/format.md .
 The field-by-field analysis is

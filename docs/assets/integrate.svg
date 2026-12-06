@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 468" role="img" aria-labelledby="intTitle intDesc">
+  <title id="intTitle">How a sceau file moves between two parties</title>
+  <desc id="intDesc">The recipient keeps the private key and publishes the public key. The sender encrypts a file to that public key. The recipient decrypts with the private key.</desc>
+  <style>
+    text { font-family: Palatino, "Palatino Linotype", Georgia, serif; fill: #1c1916; }
+    .sub { fill: #5c564e; font-size: 13px; }
+    .k { font-size: 15px; font-weight: 600; }
+    .box { fill: #fffcf7; stroke: #1c1916; stroke-width: 1.25; }
+    .keep { stroke: #8c2f3c; stroke-width: 1.6; }
+  </style>
+  <rect width="600" height="468" fill="#f6f4ef"/>
+  <text x="24" y="32" class="k">Two parties, one container</text>
+
+  <rect class="box keep" x="24" y="52" width="552" height="88" rx="2"/>
+  <text x="40" y="78" class="k">Recipient, keygen</text>
+  <text x="40" y="100" class="sub">alice.key stays here, mode 0600, unencrypted</text>
+  <text x="40" y="120" class="sub">alice.pub is the only file that may leave</text>
+
+  <line x1="300" y1="140" x2="300" y2="168" stroke="#1c1916" stroke-width="1.25" marker-end="url(#arr)"/>
+
+  <rect class="box" x="24" y="172" width="552" height="88" rx="2"/>
+  <text x="40" y="198" class="k">Sender, encrypt -pub alice.pub</text>
+  <text x="40" y="220" class="sub">the plaintext is not kept inside the container</text>
+  <text x="40" y="240" class="sub">note.sceau can travel; it does not name the sender</text>
+
+  <line x1="300" y1="260" x2="300" y2="288" stroke="#1c1916" stroke-width="1.25" marker-end="url(#arr)"/>
+
+  <rect class="box keep" x="24" y="292" width="552" height="88" rx="2"/>
+  <text x="40" y="318" class="k">Recipient, decrypt -key alice.key</text>
+  <text x="40" y="340" class="sub">exit 0 is the only signal that the plaintext is complete</text>
+  <text x="40" y="360" class="sub">a changed file exits 1 and does not replace the destination</text>
+
+  <text x="24" y="412" class="sub">The private key is mounted when decrypt runs. It is not copied into the image.</text>
+  <text x="24" y="436" class="sub">Trust in alice.pub is outside the format. sceau does not check who published it.</text>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1c1916"/>
+    </marker>
+  </defs>
+</svg>

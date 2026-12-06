@@ -66,8 +66,8 @@ The suffix `.sceau` is a convention. The format is recognized by the magic `SCEA
 | Code | Meaning |
 | --- | --- |
 | 0 | the operation succeeded |
-| 1 | a read, write, key, or authentication error |
-| 2 | the command or the arguments are wrong |
+| 1 | the operation failed: a missing required option, a bad key, an I/O error, or a file that fails authentication |
+| 2 | the command is missing or unknown, help was requested, or a flag is not recognized |
 
 `sceau version` writes the version number to standard output.
 

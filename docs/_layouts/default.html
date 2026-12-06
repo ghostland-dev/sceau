@@ -14,10 +14,12 @@
     <a class="mark" href="{{ '/' | relative_url }}"><img src="{{ '/assets/logo.svg' | relative_url }}" width="28" height="31" alt="">sceau</a>
     <nav aria-label="Documentation">
       <ul>
+        <li><a href="{{ '/why.html' | relative_url }}"{% if page.path == "why.md" %} aria-current="page"{% endif %}>Why</a></li>
         <li><a href="{{ '/usage.html' | relative_url }}"{% if page.path == "usage.md" %} aria-current="page"{% endif %}>Usage</a></li>
         <li><a href="{{ '/format.html' | relative_url }}"{% if page.path == "format.md" %} aria-current="page"{% endif %}>Format</a></li>
         <li><a href="{{ '/design.html' | relative_url }}"{% if page.path == "design.md" %} aria-current="page"{% endif %}>Design</a></li>
         <li><a href="{{ '/threat-model.html' | relative_url }}"{% if page.path == "threat-model.md" %} aria-current="page"{% endif %}>Threat model</a></li>
+        <li><a href="{{ '/integrating.html' | relative_url }}"{% if page.path == "integrating.md" %} aria-current="page"{% endif %}>Integrating</a></li>
         <li><a href="{{ '/roadmap.html' | relative_url }}"{% if page.path == "roadmap.md" %} aria-current="page"{% endif %}>Roadmap</a></li>
       </ul>
     </nav>
