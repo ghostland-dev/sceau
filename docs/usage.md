@@ -21,7 +21,7 @@ go build -o sceau ./cmd/sceau
 From the module:
 
 ```
-go install github.com/ghostland-dev/sceau/cmd/sceau@v0.1.1
+go install github.com/ghostland-dev/sceau/cmd/sceau@v0.2.0
 ```
 
 ## Generate a key

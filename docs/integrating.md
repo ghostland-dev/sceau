@@ -26,7 +26,7 @@ Use the module when the program is already Go and should not shell out. Use the 
 | Go | 1.27 or later |
 | Container | the `Dockerfile` at the root of the repository |
 
-`go install github.com/ghostland-dev/sceau/cmd/sceau@v0.1.1` installs the tagged command. A container built from a later commit of this repository can be newer than that tag. Record the commit you built.
+`go install github.com/ghostland-dev/sceau/cmd/sceau@v0.2.0` installs the tagged command. A container built from a later commit of this repository can be newer than that tag. Record the commit you built.
 
 The module has no `require` block. `go list -m all` from a checkout prints the main module and nothing else.
 
@@ -162,4 +162,4 @@ The private key at rest, the trust in the public key, the backup of the private 
 
 ## Compatibility
 
-Format version 1, suites 1 and 2, the suite-name strings, and the HKDF label `sceau v1` are fixed. A change to those bytes would be a new version or a new suite, not a quiet edit. The command's flags and the exit codes on this page are the ones implemented in version 0.1.1 of the command. A new suite can be added without making an old file unreadable. Removing a suite, or changing a field, is not part of this version.
+Format version 1, suites 1 and 2, the suite-name strings, and the HKDF label `sceau v1` are fixed. Version 2 adds recipients and uses the label `sceau v2` for wraps. A change to those bytes would be a new version or a new suite, not a quiet edit. Version 1 files still open with the 0.1.1 command. Version 2 files, password-protected keys, and signatures need 0.2.0. A new suite can be added without making an old file unreadable. Removing a suite, or changing a field, is not part of this version.
