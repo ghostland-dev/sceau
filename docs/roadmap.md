@@ -22,8 +22,9 @@ redirect_from:
 ## Planned
 
 - a second signature, SLH-DSA, beside ML-DSA. The Go standard library does not implement SLH-DSA yet, so a signature today rests on ML-DSA alone
-- test vectors published separately from the code, and a longer fuzz of the header parser
 - an HQC suite, once a standard fixes it
+
+`testdata/kdf.txt` is the combiner check. `make fuzz` runs the header parser for 20 seconds.
 
 ## After an external review
 

@@ -1,4 +1,4 @@
-.PHONY: test vet fmt build example integration image dist
+.PHONY: test vet fmt build example integration image dist fuzz
 
 test:
 	go test ./...
@@ -23,3 +23,6 @@ image:
 
 dist:
 	sh scripts/dist.sh
+
+fuzz:
+	go test -fuzz=FuzzDecrypt -fuzztime=20s

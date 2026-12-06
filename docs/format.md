@@ -115,6 +115,20 @@ The info string starts with the seven ASCII bytes `sceau v1`. Five fields follow
 4. the recipient ML-KEM encapsulation key;
 5. the recipient P-384 public key.
 
+A combiner check, not a test of ML-KEM or of P-384, is published in `testdata/kdf.txt`. Suite 1's name is used. The shared secrets and the salt are repeated bytes, and the four bound fields are eight bytes each.
+
+| Input | Value |
+| --- | --- |
+| ML-KEM secret | `0x11` × 32 |
+| P-384 secret | `0x22` × 48 |
+| salt | `0x33` × 16 |
+| ciphertext | `0x44` × 8 |
+| ephemeral key | `0x55` × 8 |
+| encapsulation key | `0x66` × 8 |
+| P-384 point | `0x77` × 8 |
+
+The 32-byte output is `8c5c1aa7f97e9b6d99fbbdc2041e1dbdbfbca62f4e6ecb5c47943bd774dd333c`.
+
 The suite names are part of the format:
 
 - suite 1: `MLKEM768+P384+HKDF-SHA384+AES256GCM`

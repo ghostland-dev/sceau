@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 )
@@ -141,8 +142,11 @@ func TestKDFVector(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const want = "8c5c1aa7f97e9b6d99fbbdc2041e1dbdbfbca62f4e6ecb5c47943bd774dd333c"
-	if hex.EncodeToString(got) != want {
+	want, err := os.ReadFile("testdata/kdf.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if hex.EncodeToString(got) != strings.TrimSpace(string(want)) {
 		t.Fatalf("KDF vector\ngot %s", hex.EncodeToString(got))
 	}
 }
@@ -280,7 +284,9 @@ func FuzzDecrypt(f *testing.F) {
 	f.Add(ct.Bytes())
 	f.Add([]byte(nil))
 	f.Add([]byte("SCEAU"))
+	f.Add([]byte("SCEAU\x02"))
 	f.Add(bytes.Repeat([]byte{0}, 64))
+	f.Add(bytes.Repeat([]byte{0xff}, 2000))
 	f.Fuzz(func(t *testing.T, data []byte) {
 		var out bytes.Buffer
 		_ = Decrypt(&out, bytes.NewReader(data), priv)
