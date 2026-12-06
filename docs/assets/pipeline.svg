@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 570" role="img" aria-labelledby="pipeTitle pipeDesc">
+  <title id="pipeTitle">How a sceau file is sealed</title>
+  <desc id="pipeDesc">The recipient public key feeds ML-KEM and ECDH. HKDF mixes both shared secrets into an AES-256 key. The payload is then sealed in chunks.</desc>
+  <style>
+    text { font-family: Palatino, "Palatino Linotype", Georgia, serif; fill: #1c1916; }
+    .sub { fill: #5c564e; font-size: 13px; }
+    .k { font-size: 15px; font-weight: 600; }
+    .box { fill: #fffcf7; stroke: #1c1916; stroke-width: 1.25; }
+    .aes { stroke: #8c2f3c; stroke-width: 1.6; }
+  </style>
+  <rect width="600" height="570" fill="#f6f4ef"/>
+  <text x="24" y="32" class="k">Sealing one file</text>
+
+  <rect class="box" x="24" y="48" width="552" height="64" rx="2"/>
+  <text x="40" y="74" class="k">Recipient public key</text>
+  <text x="40" y="94" class="sub">ML-KEM encapsulation key, then a P-384 point</text>
+
+  <line x1="158" y1="112" x2="158" y2="146" stroke="#1c1916" stroke-width="1.25" marker-end="url(#arr)"/>
+  <line x1="442" y1="112" x2="442" y2="146" stroke="#1c1916" stroke-width="1.25" marker-end="url(#arr)"/>
+
+  <rect class="box" x="24" y="150" width="268" height="108" rx="2"/>
+  <text x="40" y="176" class="k">ML-KEM encapsulate</text>
+  <text x="40" y="198" class="sub">32-byte shared secret</text>
+  <text x="40" y="218" class="sub">ciphertext, 1088 or 1568 bytes</text>
+  <text x="40" y="238" class="sub">fresh for this file</text>
+
+  <rect class="box" x="308" y="150" width="268" height="108" rx="2"/>
+  <text x="324" y="176" class="k">Ephemeral ECDH, P-384</text>
+  <text x="324" y="198" class="sub">48-byte X coordinate</text>
+  <text x="324" y="218" class="sub">97-byte ephemeral public key</text>
+  <text x="324" y="238" class="sub">fresh for this file</text>
+
+  <line x1="158" y1="258" x2="158" y2="286" stroke="#1c1916" stroke-width="1.25"/>
+  <line x1="442" y1="258" x2="442" y2="286" stroke="#1c1916" stroke-width="1.25"/>
+  <line x1="158" y1="286" x2="442" y2="286" stroke="#1c1916" stroke-width="1.25"/>
+  <line x1="300" y1="286" x2="300" y2="312" stroke="#1c1916" stroke-width="1.25" marker-end="url(#arr)"/>
+
+  <rect class="box" x="24" y="316" width="552" height="108" rx="2"/>
+  <text x="40" y="342" class="k">HKDF-SHA-384</text>
+  <text x="40" y="364" class="sub">input = ML-KEM secret || ECDH secret</text>
+  <text x="40" y="384" class="sub">salt = 16 bytes stored in the header</text>
+  <text x="40" y="404" class="sub">info starts with the label sceau v1, then five fields</text>
+
+  <line x1="300" y1="424" x2="300" y2="454" stroke="#1c1916" stroke-width="1.25" marker-end="url(#arr)"/>
+
+  <rect class="box aes" x="24" y="458" width="552" height="88" rx="2"/>
+  <text x="40" y="484" class="k">AES-256-GCM, chunks of 64 KiB</text>
+  <text x="40" y="506" class="sub">the whole header is associated data</text>
+  <text x="40" y="526" class="sub">each chunk has its own nonce and a 16-byte tag</text>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1c1916"/>
+    </marker>
+  </defs>
+</svg>

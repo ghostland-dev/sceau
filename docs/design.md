@@ -10,6 +10,11 @@ This page is a reading of [Format](format.md). It is concrete enough to reimplem
 
 The format does not contain a new primitive. A break of confidentiality, with the private key unknown and the machine honest, is a break of ML-KEM, of P-384, of HKDF-SHA-384, or of AES-256-GCM. The sections below separate those attempts from the ones that succeed for a simpler reason.
 
+<figure>
+  <img src="assets/pipeline.svg" alt="Diagram of sealing: the recipient public key splits into ML-KEM encapsulation and ephemeral ECDH, both shared secrets enter HKDF-SHA-384, and the result is an AES-256-GCM key for the chunks.">
+  <figcaption>Sealing one file. Both shared secrets are required. The header is authenticated with every chunk.</figcaption>
+</figure>
+
 ## Encryption, in order
 
 1. Read the recipient public key. It selects the suite. The ML-KEM half must have the encapsulation-key length of that suite (1184 or 1568). The P-384 half must be 97 bytes and a valid point.

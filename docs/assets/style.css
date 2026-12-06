@@ -170,6 +170,25 @@ th, td {
 
 th { font-weight: 600; }
 
+figure {
+  margin: 1.4rem 0 1.6rem;
+  overflow-x: auto;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  min-width: 36rem;
+  height: auto;
+  border: 1px solid var(--line);
+}
+
+figcaption {
+  margin-top: 0.45rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
 footer {
   max-width: 52rem;
   margin: 0 auto;
@@ -180,6 +199,8 @@ footer {
 }
 
 footer p { margin: 0; }
+
+footer p + p { margin-top: 0.35rem; }
 
 @media print {
   .skip, nav, footer { display: none; }

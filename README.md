@@ -44,6 +44,11 @@ The same pages are in [`docs/`](docs/). The man page is [`doc/sceau.1`](doc/scea
 go test ./...
 ```
 
+## Author
+
+Ismail Mouyahada designed and wrote sceau.
+[LinkedIn](https://www.linkedin.com/in/ismail-mouyahada/).
+
 ## License
 
 [MIT](LICENSE).

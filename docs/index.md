@@ -29,4 +29,4 @@ Suite 1 is what `keygen` selects when `-suite` is omitted. Suite 2 uses ML-KEM-1
 - [Threat model](threat-model.md) states which adversaries are in scope.
 - [Roadmap](roadmap.md) lists what is not implemented.
 
-The code is published on [GitHub](https://github.com/ghostland-dev/sceau).
+Ismail Mouyahada designed and wrote sceau. [LinkedIn](https://www.linkedin.com/in/ismail-mouyahada/). The code is on [GitHub](https://github.com/ghostland-dev/sceau).

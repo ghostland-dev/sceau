@@ -38,6 +38,11 @@ For suite 1, ML-KEM-768, the header is 1212 bytes:
 
 For suite 2 the ML-KEM-1024 ciphertext is 1568 bytes, so the header is 1692 bytes. Every field after the ciphertext moves forward by 480 bytes.
 
+<figure>
+  <img src="assets/header.svg" alt="Suite 1 header fields with offsets: SCEAU at 0, version at 5, suite at 6, ML-KEM ciphertext at 7, ephemeral point at 1095, salt at 1192, chunk size at 1208.">
+  <figcaption>Suite 1 header. The drawing is not to scale: the ciphertext is the long field. Suite 2 shifts everything after it by 480 bytes.</figcaption>
+</figure>
+
 The whole header is the associated data of every AES-GCM chunk.
 
 ## Chunks
@@ -49,6 +54,11 @@ The tag is 16 bytes. It follows the ciphertext of the chunk, as AES-GCM specifie
 ## Nonce
 
 The nonce is 12 bytes.
+
+<figure>
+  <img src="assets/container.svg" alt="A file is a header followed by tagged chunks. The twelve-byte nonce is three zero bytes, an eight-byte chunk number, and a final flag.">
+  <figcaption>Chunks follow the header. The final flag lives in the last byte of the nonce, so a truncated file fails the tag check.</figcaption>
+</figure>
 
 | Bytes | Contents |
 | --- | --- |

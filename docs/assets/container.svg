@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-labelledby="boxTitle boxDesc">
+  <title id="boxTitle">Chunk framing and nonce</title>
+  <desc id="boxDesc">A file is a header followed by AES-GCM chunks. Each chunk nonce is twelve bytes: three zeros, an eight-byte counter, and a final-chunk flag.</desc>
+  <style>
+    text { font-family: Palatino, "Palatino Linotype", Georgia, serif; fill: #1c1916; }
+    .off { font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 12px; fill: #5c564e; }
+    .lab { font-size: 13px; }
+    .k { font-size: 15px; font-weight: 600; }
+    .box { fill: #fffcf7; stroke: #1c1916; stroke-width: 1.25; }
+    .final { fill: #f3e6e8; }
+  </style>
+  <rect width="600" height="300" fill="#f6f4ef"/>
+  <text x="24" y="32" class="k">The container</text>
+
+  <rect class="box" x="24" y="52" width="120" height="48"/>
+  <text x="44" y="81" class="lab">header</text>
+
+  <rect class="box" x="148" y="52" width="120" height="48"/>
+  <text x="168" y="74" class="lab">chunk 0</text>
+  <text x="176" y="90" class="off">+ tag</text>
+
+  <rect class="box" x="272" y="52" width="120" height="48"/>
+  <text x="292" y="74" class="lab">chunk 1</text>
+  <text x="300" y="90" class="off">+ tag</text>
+
+  <rect class="box final" x="396" y="52" width="180" height="48"/>
+  <text x="424" y="74" class="lab">final chunk</text>
+  <text x="444" y="90" class="off">+ tag</text>
+
+  <path d="M486 100 V128 H300" fill="none" stroke="#1c1916" stroke-width="1.25"/>
+  <line x1="300" y1="128" x2="300" y2="140" stroke="#1c1916" stroke-width="1.25" marker-end="url(#arr)"/>
+
+  <text x="24" y="168" class="k">Nonce of a chunk, 12 bytes</text>
+
+  <rect class="box" x="24" y="184" width="150" height="52"/>
+  <text x="58" y="206" class="off">0 - 2</text>
+  <text x="62" y="224" class="lab">00 00 00</text>
+
+  <rect class="box" x="178" y="184" width="250" height="52"/>
+  <text x="268" y="206" class="off">3 - 10</text>
+  <text x="214" y="224" class="lab">chunk number, from 0</text>
+
+  <rect class="box final" x="432" y="184" width="144" height="52"/>
+  <text x="478" y="206" class="off">11</text>
+  <text x="470" y="224" class="lab">final flag</text>
+
+  <text x="24" y="268" class="lab">The flag is 0 for every chunk except the last, where it is 1.</text>
+  <text x="24" y="288" class="off">A cut file presents the wrong flag, so the tag fails.</text>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1c1916"/>
+    </marker>
+  </defs>
+</svg>
