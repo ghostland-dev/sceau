@@ -9,9 +9,9 @@ import (
 	"io"
 )
 
-// Tailles et bornes du format version 1. ChunkSize est la taille de bloc
-// écrite par Encrypt. Un lecteur accepte toute taille annoncée dans l'en-tête
-// entre minChunkSize et maxChunkSize.
+// Sizes and bounds of format version 1. ChunkSize is the chunk length Encrypt
+// writes. A reader accepts any length declared in the header between
+// minChunkSize and maxChunkSize.
 const (
 	formatVersion = 1
 	ChunkSize     = 64 * 1024
@@ -24,7 +24,7 @@ const (
 
 	mlkemSeedLen = mlkem.SeedSize
 	mlkemSSLen   = mlkem.SharedKeySize
-	p384PubLen   = 97 // point non compressé : 0x04 || X || Y
+	p384PubLen   = 97 // uncompressed point: 0x04 || X || Y
 	p384PrivLen  = 48
 	p384SSLen    = 48
 )
@@ -48,19 +48,19 @@ func encodeHeader(s *suite, ct, epk, salt []byte, chunk uint32) []byte {
 func readHeader(r io.Reader) (hdr []byte, s *suite, ct, epk, salt []byte, chunk int, err error) {
 	prefix := make([]byte, len(magic)+2)
 	if _, err = io.ReadFull(r, prefix); err != nil {
-		return nil, nil, nil, nil, nil, 0, fmt.Errorf("sceau: en-tête illisible: %w", err)
+		return nil, nil, nil, nil, nil, 0, fmt.Errorf("sceau: unreadable header: %w", err)
 	}
 	if !bytes.Equal(prefix[:len(magic)], magic) || prefix[len(magic)] != formatVersion {
-		return nil, nil, nil, nil, nil, 0, errors.New("sceau: format ou version non reconnus")
+		return nil, nil, nil, nil, nil, 0, errors.New("sceau: unrecognized format or version")
 	}
 	var ok bool
 	s, ok = suites[prefix[len(magic)+1]]
 	if !ok {
-		return nil, nil, nil, nil, nil, 0, fmt.Errorf("sceau: suite inconnue %d", prefix[len(magic)+1])
+		return nil, nil, nil, nil, nil, 0, fmt.Errorf("sceau: unknown suite %d", prefix[len(magic)+1])
 	}
 	rest := make([]byte, s.ctLen+p384PubLen+saltLen+4)
 	if _, err = io.ReadFull(r, rest); err != nil {
-		return nil, nil, nil, nil, nil, 0, fmt.Errorf("sceau: en-tête tronqué: %w", err)
+		return nil, nil, nil, nil, nil, 0, fmt.Errorf("sceau: truncated header: %w", err)
 	}
 	hdr = append(append([]byte{}, prefix...), rest...)
 	off := 0
@@ -72,14 +72,14 @@ func readHeader(r io.Reader) (hdr []byte, s *suite, ct, epk, salt []byte, chunk 
 	off += saltLen
 	chunk32 := binary.BigEndian.Uint32(rest[off:])
 	if chunk32 < minChunkSize || chunk32 > maxChunkSize {
-		return nil, nil, nil, nil, nil, 0, errors.New("sceau: taille de bloc invalide")
+		return nil, nil, nil, nil, nil, 0, errors.New("sceau: invalid chunk size")
 	}
 	return hdr, s, ct, epk, salt, int(chunk32), nil
 }
 
-// chunkNonce construit le nonce GCM de 12 octets.
-// Les trois premiers octets sont nuls, les huit suivants portent le compteur
-// en gros-boutiste, le dernier vaut 1 pour le dernier bloc et 0 sinon.
+// chunkNonce builds the 12-byte GCM nonce.
+// The first three bytes are zero, the next eight are the counter in big-endian
+// order, and the last byte is 1 for the final chunk and 0 otherwise.
 func chunkNonce(counter uint64, final bool) []byte {
 	n := make([]byte, nonceLen)
 	binary.BigEndian.PutUint64(n[3:11], counter)

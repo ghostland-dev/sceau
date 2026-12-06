@@ -1,24 +1,24 @@
 # sceau
 
-`sceau` chiffre un fichier pour une clé publique. La clé de message vient d'un échange hybride, ML-KEM et ECDH P-384, et le contenu est chiffré par blocs avec AES-256-GCM.
+`sceau` encrypts a file to a public key. The message key comes from a hybrid exchange, ML-KEM and ECDH P-384, and the payload is encrypted in chunks with AES-256-GCM.
 
-Les primitives sont celles de la bibliothèque standard Go. Le format est versionné : une suite nouvelle ne rend pas les anciens fichiers illisibles.
+The primitives are those of the Go standard library. The format carries a version and a suite identifier, so a new suite does not make old files unreadable.
 
-> Prototype, non audité. Ne pas l'utiliser pour protéger des données réelles.
+> Unaudited prototype. Do not use it to protect real data.
 
-## Compiler
+## Build
 
-Go 1.24 ou plus récent.
+Go 1.24 or later.
 
 ```
 go build -o sceau ./cmd/sceau
 ```
 
 ```
-go install github.com/ghostland-dev/sceau/cmd/sceau@v0.1.0
+go install github.com/ghostland-dev/sceau/cmd/sceau@v0.1.1
 ```
 
-## Commandes
+## Commands
 
 ```
 sceau keygen -out alice
@@ -26,15 +26,15 @@ sceau encrypt -pub alice.pub -in note.txt -out note.sceau
 sceau decrypt -key alice.key -in note.sceau -out note.txt
 ```
 
-La suite 1, par défaut, est ML-KEM-768 et P-384. La suite 2 est ML-KEM-1024 et P-384. `alice.key` est la clé privée, en clair, avec les permissions `0600`.
+Suite 1, the default, is ML-KEM-768 and P-384. Suite 2 is ML-KEM-1024 and P-384. `alice.key` is the private key in the clear, mode `0600`.
 
-`-in` et `-out` sont facultatives. L'option absente correspond à l'entrée standard ou à la sortie standard.
+`-in` and `-out` are optional. A missing option means standard input or standard output.
 
 ## Documentation
 
-Manuel, format et modèle de menace : <https://ghostland-dev.github.io/sceau/>.
+Manual, byte layout, and the field-by-field check of the construction: <https://ghostland-dev.github.io/sceau/>.
 
-Les sources de ces pages sont dans [`docs/`](docs/). La page de manuel est [`doc/sceau.1`](doc/sceau.1).
+The same pages are in [`docs/`](docs/). The man page is [`doc/sceau.1`](doc/sceau.1).
 
 ## Tests
 
@@ -42,6 +42,6 @@ Les sources de ces pages sont dans [`docs/`](docs/). La page de manuel est [`doc
 go test ./...
 ```
 
-## Licence
+## License
 
 [MIT](LICENSE).

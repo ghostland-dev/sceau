@@ -1,0 +1,78 @@
+---
+layout: default
+title: Usage
+description: "Build sceau, generate a key, encrypt, and decrypt."
+redirect_from:
+  - /utilisation.html
+---
+
+# Usage
+
+Go 1.24 or later. The module has no dependency outside the standard library.
+
+## Install
+
+From a checkout of the repository:
+
+```
+go build -o sceau ./cmd/sceau
+```
+
+From the module:
+
+```
+go install github.com/ghostland-dev/sceau/cmd/sceau@v0.1.1
+```
+
+## Generate a key
+
+```
+sceau keygen -out alice
+sceau keygen -suite 2 -out alice
+```
+
+| File | Contents | Mode |
+| --- | --- | --- |
+| `alice.pub` | public key | `0644` |
+| `alice.key` | private key, unencrypted | `0600` |
+
+The command stops if `alice.pub` or `alice.key` already exists. The private file is not encrypted. Protecting it at rest is left to the operator. See the [threat model](threat-model.md).
+
+## Encrypt and decrypt
+
+```
+sceau encrypt -pub alice.pub -in note.txt -out note.sceau
+sceau decrypt -key alice.key -in note.sceau -out note.txt
+```
+
+Without `-in`, sceau reads standard input. Without `-out`, it writes standard output.
+
+```
+sceau encrypt -pub alice.pub < note.txt > note.sceau
+```
+
+`-in` and `-out` must not name the same file.
+
+When `-out` is a file path, writing goes through a temporary file in the same directory. That file is renamed only after the operation finishes. A rejected decryption does not replace the destination. A crash during the write can leave a file whose name starts with `.sceau-`.
+
+Standard output does not get that guarantee. Chunks already authenticated are written even if a later chunk is rejected. The plaintext is complete only when the command exits 0.
+
+A file created by `-out` receives mode `0600`.
+
+The suffix `.sceau` is a convention. The format is recognized by the magic `SCEAU`, not by the file name. The bytes are specified in [Format](format.md).
+
+## Exit status
+
+| Code | Meaning |
+| --- | --- |
+| 0 | the operation succeeded |
+| 1 | a read, write, key, or authentication error |
+| 2 | the command or the arguments are wrong |
+
+`sceau version` writes the version number to standard output.
+
+## Test
+
+```
+go test ./...
+```

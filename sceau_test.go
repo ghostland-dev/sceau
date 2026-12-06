@@ -46,7 +46,7 @@ func TestRoundTrip(t *testing.T) {
 					t.Fatal(err)
 				}
 				if !bytes.Equal(out.Bytes(), msg) {
-					t.Fatal("clair différent")
+					t.Fatal("plaintext mismatch")
 				}
 			})
 		}
@@ -55,9 +55,9 @@ func TestRoundTrip(t *testing.T) {
 
 func TestCiphertextsDiffer(t *testing.T) {
 	_, pub := mustKey(t, SuiteMLKEM768P384)
-	msg := []byte("même clair")
+	msg := []byte("same plaintext")
 	if bytes.Equal(seal(t, pub, msg), seal(t, pub, msg)) {
-		t.Fatal("deux chiffrements identiques")
+		t.Fatal("two encryptions were identical")
 	}
 }
 
@@ -66,13 +66,13 @@ func TestHeaderShape(t *testing.T) {
 	ct := seal(t, pub, nil)
 	hdr := headerLen(suites[SuiteMLKEM768P384])
 	if len(ct) != hdr+tagLen {
-		t.Fatalf("message vide : %d octets, en-tête %d", len(ct), hdr)
+		t.Fatalf("empty message: %d bytes, header %d", len(ct), hdr)
 	}
 	if !bytes.Equal(ct[:len(magic)], magic) || ct[5] != formatVersion || ct[6] != SuiteMLKEM768P384 {
-		t.Fatalf("préfixe %x", ct[:7])
+		t.Fatalf("prefix %x", ct[:7])
 	}
 	if binary.BigEndian.Uint32(ct[hdr-4:hdr]) != ChunkSize {
-		t.Fatal("taille de bloc non écrite")
+		t.Fatal("chunk size was not written")
 	}
 	if headerLen(suites[SuiteMLKEM768P384]) != 1212 {
 		t.Fatal(headerLen(suites[SuiteMLKEM768P384]))
@@ -125,8 +125,8 @@ func TestSuiteNames(t *testing.T) {
 }
 
 func TestKDFVector(t *testing.T) {
-	// Régression du combineur, pas un vecteur des primitives.
-	// ssPQ = 0x11×32, ssEC = 0x22×48, sel = 0x33×16,
+	// Regression lock for the combiner, not a test vector of the primitives.
+	// ssPQ = 0x11×32, ssEC = 0x22×48, salt = 0x33×16,
 	// ct, epk, pubPQ, pubEC = 0x44×8, 0x55×8, 0x66×8, 0x77×8.
 	s := suites[SuiteMLKEM768P384]
 	got, err := deriveKey(s,
@@ -143,7 +143,7 @@ func TestKDFVector(t *testing.T) {
 	}
 	const want = "8c5c1aa7f97e9b6d99fbbdc2041e1dbdbfbca62f4e6ecb5c47943bd774dd333c"
 	if hex.EncodeToString(got) != want {
-		t.Fatalf("vecteur KDF\nreçu %s", hex.EncodeToString(got))
+		t.Fatalf("KDF vector\ngot %s", hex.EncodeToString(got))
 	}
 }
 
@@ -160,7 +160,7 @@ func TestTamperAndTruncation(t *testing.T) {
 	type tamper struct {
 		name string
 		data []byte
-		auth bool // true : l'erreur attendue est ErrAuth
+		auth bool // true: the expected error is ErrAuth
 	}
 	var cases []tamper
 	for _, off := range []int{8, 400, hdr - 16, hdr + 5, len(ct) - 1} {
@@ -170,21 +170,21 @@ func TestTamperAndTruncation(t *testing.T) {
 	}
 	badPoint := bytes.Clone(ct)
 	badPoint[hdr-30] ^= 1
-	cases = append(cases, tamper{"point P-384", badPoint, false})
+	cases = append(cases, tamper{"P-384 point", badPoint, false})
 	cases = append(cases,
-		tamper{"frontière de bloc", ct[:hdr+2*full], true},
-		tamper{"bloc coupé", ct[:len(ct)-3], true},
-		tamper{"rien après l'en-tête", ct[:hdr], true},
-		tamper{"octets ajoutés", append(bytes.Clone(ct), make([]byte, 40)...), true},
+		tamper{"chunk boundary", ct[:hdr+2*full], true},
+		tamper{"cut chunk", ct[:len(ct)-3], true},
+		tamper{"nothing after header", ct[:hdr], true},
+		tamper{"extra bytes", append(bytes.Clone(ct), make([]byte, 40)...), true},
 	)
 	swapped := bytes.Clone(ct)
 	copy(swapped[hdr:], ct[hdr+full:hdr+2*full])
 	copy(swapped[hdr+full:], ct[hdr:hdr+full])
-	cases = append(cases, tamper{"blocs échangés", swapped, true})
+	cases = append(cases, tamper{"swapped chunks", swapped, true})
 
 	badChunk := bytes.Clone(ct)
 	binary.BigEndian.PutUint32(badChunk[hdr-4:hdr], 3)
-	cases = append(cases, tamper{"bloc trop petit", badChunk, false})
+	cases = append(cases, tamper{"chunk too small", badChunk, false})
 
 	badVer := bytes.Clone(ct)
 	badVer[5] = 9
@@ -195,7 +195,7 @@ func TestTamperAndTruncation(t *testing.T) {
 			var out bytes.Buffer
 			err := Decrypt(&out, bytes.NewReader(tc.data), priv)
 			if err == nil || bytes.Equal(out.Bytes(), msg) {
-				t.Fatal("altération acceptée")
+				t.Fatal("tampering accepted")
 			}
 			if tc.auth && !errors.Is(err, ErrAuth) {
 				t.Fatal(err)
@@ -220,10 +220,10 @@ func TestWrongKey(t *testing.T) {
 
 func TestUnknownSuite(t *testing.T) {
 	if _, _, err := GenerateKey(0); err == nil {
-		t.Fatal("suite 0 acceptée")
+		t.Fatal("suite 0 accepted")
 	}
 	if _, _, err := GenerateKey(9); err == nil {
-		t.Fatal("suite 9 acceptée")
+		t.Fatal("suite 9 accepted")
 	}
 }
 
@@ -232,30 +232,30 @@ func TestKeyEncoding(t *testing.T) {
 		priv, pub := mustKey(t, s)
 		p2, err := ParsePublic(MarshalPublic(pub))
 		if err != nil || p2.Suite != pub.Suite || !bytes.Equal(p2.PQ, pub.PQ) || !bytes.Equal(p2.EC, pub.EC) {
-			t.Fatal("clé publique", err)
+			t.Fatal("public key", err)
 		}
 		k2, err := ParsePrivate(MarshalPrivate(priv))
 		if err != nil || !bytes.Equal(k2.PQSeed, priv.PQSeed) || !bytes.Equal(k2.EC, priv.EC) {
-			t.Fatal("clé privée", err)
+			t.Fatal("private key", err)
 		}
 		repub, err := k2.Public()
 		if err != nil || !bytes.Equal(repub.PQ, pub.PQ) || !bytes.Equal(repub.EC, pub.EC) {
-			t.Fatal("recalcul de la clé publique", err)
+			t.Fatal("recomputed public key", err)
 		}
 	}
 	if _, err := ParsePublic([]byte("n'importe quoi")); err == nil {
-		t.Fatal("PEM invalide accepté")
+		t.Fatal("invalid PEM accepted")
 	}
 	priv, pub := mustKey(t, SuiteMLKEM768P384)
 	if _, err := ParsePrivate(MarshalPublic(pub)); err == nil {
-		t.Fatal("clé publique lue comme privée")
+		t.Fatal("public key read as private")
 	}
 	if _, err := ParsePublic(MarshalPrivate(priv)); err == nil {
-		t.Fatal("clé privée lue comme publique")
+		t.Fatal("private key read as public")
 	}
 	trailed := append(MarshalPublic(pub), []byte("\nsuite\n")...)
 	if _, err := ParsePublic(trailed); err == nil {
-		t.Fatal("données après le PEM acceptées")
+		t.Fatal("trailing data accepted")
 	}
 }
 
@@ -264,7 +264,7 @@ func TestRejectsShortPublic(t *testing.T) {
 	pub.PQ = pub.PQ[:8]
 	var ct bytes.Buffer
 	if err := Encrypt(&ct, strings.NewReader("x"), pub); err == nil {
-		t.Fatal("clé publique trop courte acceptée")
+		t.Fatal("short public key accepted")
 	}
 }
 
@@ -290,20 +290,20 @@ func FuzzDecrypt(f *testing.F) {
 func ExampleDecrypt() {
 	priv, pub, err := GenerateKey(SuiteMLKEM768P384)
 	if err != nil {
-		fmt.Println("erreur:", err)
+		fmt.Println("error:", err)
 		return
 	}
 	var ct bytes.Buffer
-	if err := Encrypt(&ct, strings.NewReader("bonjour"), pub); err != nil {
-		fmt.Println("erreur:", err)
+	if err := Encrypt(&ct, strings.NewReader("hello"), pub); err != nil {
+		fmt.Println("error:", err)
 		return
 	}
 	var out bytes.Buffer
 	if err := Decrypt(&out, &ct, priv); err != nil {
-		fmt.Println("erreur:", err)
+		fmt.Println("error:", err)
 		return
 	}
 	fmt.Println(out.String())
 	// Output:
-	// bonjour
+	// hello
 }

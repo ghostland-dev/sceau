@@ -1,31 +1,32 @@
 ---
 layout: default
 title: sceau
-description: "Chiffrement de fichiers hybride, ML-KEM et ECDH P-384."
+description: "Hybrid file encryption: ML-KEM and ECDH P-384."
 ---
 
 # sceau
 
-`sceau` chiffre un fichier pour une clé publique. La clé de message est établie par ML-KEM et par ECDH sur P-384, puis le contenu est chiffré par blocs avec AES-256-GCM.
+`sceau` encrypts a file to a public key. The message key is established by ML-KEM and by ECDH on P-384, then the payload is encrypted in chunks with AES-256-GCM.
 
-Les primitives sont celles de la bibliothèque standard Go. Le format porte une version et un identifiant de suite, pour qu'une suite nouvelle ne rende pas les anciens fichiers illisibles.
+The primitives are those of the Go standard library. The container carries a version and a suite identifier, so adding a suite does not make existing files unreadable.
 
-> Prototype, non audité. Ne pas l'utiliser pour protéger des données réelles.
+> Unaudited prototype. Do not use it to protect real data.
 
 ## Suites
 
-| Suite | Échange de clé | Dérivation | Chiffrement |
+| Suite | Key agreement | Derivation | Encryption |
 | --- | --- | --- | --- |
-| 1 | ML-KEM-768, ECDH P-384 | HKDF-SHA-384 | AES-256-GCM, blocs de 64 Kio |
-| 2 | ML-KEM-1024, ECDH P-384 | HKDF-SHA-384 | AES-256-GCM, blocs de 64 Kio |
+| 1 | ML-KEM-768, ECDH P-384 | HKDF-SHA-384 | AES-256-GCM, 64 KiB chunks |
+| 2 | ML-KEM-1024, ECDH P-384 | HKDF-SHA-384 | AES-256-GCM, 64 KiB chunks |
 
-La suite 1 est celle que `keygen` choisit si `-suite` est absente. La suite 2 passe à ML-KEM-1024. La courbe reste P-384.
+Suite 1 is what `keygen` selects when `-suite` is omitted. Suite 2 uses ML-KEM-1024. The curve stays P-384.
 
 ## Pages
 
-- [Utilisation](utilisation.md)
-- [Format](format.md)
-- [Modèle de menace](menace.md)
-- [Feuille de route](feuille-de-route.md)
+- [Usage](usage.md) explains the command, the files it writes, and the exit codes.
+- [Format](format.md) is the byte layout. An implementation can be written from that page alone.
+- [Design](design.md) walks through encryption and decryption, then records what happens if each field is changed.
+- [Threat model](threat-model.md) states which adversaries are in scope.
+- [Roadmap](roadmap.md) lists what is not implemented.
 
-Le code est publié sur [GitHub](https://github.com/ghostland-dev/sceau).
+The code is published on [GitHub](https://github.com/ghostland-dev/sceau).

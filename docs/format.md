@@ -1,107 +1,109 @@
 ---
 layout: default
 title: Format
-description: "Spécification du conteneur sceau, version 1."
+description: "Byte layout of a sceau container, version 1."
 ---
 
 # Format
 
-Cette page spécifie le conteneur de la version 1. Un lecteur refuse une version ou une suite qu'il ne connaît pas. Les entiers de plusieurs octets sont en gros-boutiste.
+This page is the specification of container version 1. A reader rejects a version or a suite it does not know. Multi-byte integers are big-endian. Lengths are in bytes.
 
-## En-tête
+Nothing outside this page is part of the format. Suite names, the HKDF label, and the lengths below are fixed for version 1. Changing them requires a new version.
 
-| Champ | Taille | Contenu |
+## Header
+
+| Field | Size | Contents |
 | --- | --- | --- |
-| magie | 5 | les octets `SCEAU` |
+| magic | 5 | the bytes `SCEAU` |
 | version | 1 | `1` |
-| suite | 1 | `1` ou `2` |
-| chiffré ML-KEM | 1088 ou 1568 | encapsulation vers la clé publique du destinataire |
-| clé éphémère | 97 | point P-384 non compressé, `04`, puis X, puis Y |
-| sel | 16 | octets aléatoires |
-| taille de bloc | 4 | entier compris entre 4096 et 16777216 |
+| suite | 1 | `1` or `2` |
+| ML-KEM ciphertext | 1088 or 1568 | encapsulation to the recipient encapsulation key |
+| ephemeral key | 97 | uncompressed P-384 point: `04`, then X, then Y |
+| salt | 16 | random bytes |
+| chunk size | 4 | integer from 4096 to 16777216 inclusive |
 
-Cette version écrit toujours 65536 comme taille de bloc. Le champ est authentifié avec le reste de l'en-tête.
+This version always writes 65536 as the chunk size. The field is authenticated with the rest of the header.
 
-Pour la suite 1, ML-KEM-768, l'en-tête occupe 1212 octets :
+For suite 1, ML-KEM-768, the header is 1212 bytes:
 
-| Décalage | Taille | Champ |
+| Offset | Size | Field |
 | --- | --- | --- |
-| 0 | 5 | magie |
+| 0 | 5 | magic |
 | 5 | 1 | version |
 | 6 | 1 | suite |
-| 7 | 1088 | chiffré ML-KEM |
-| 1095 | 97 | clé éphémère |
-| 1192 | 16 | sel |
-| 1208 | 4 | taille de bloc |
+| 7 | 1088 | ML-KEM ciphertext |
+| 1095 | 97 | ephemeral key |
+| 1192 | 16 | salt |
+| 1208 | 4 | chunk size |
 
-Pour la suite 2, le chiffré ML-KEM-1024 fait 1568 octets. L'en-tête occupe 1692 octets. Les champs qui suivent le chiffré sont décalés de 480 octets.
+For suite 2 the ML-KEM-1024 ciphertext is 1568 bytes, so the header is 1692 bytes. Every field after the ciphertext moves forward by 480 bytes.
 
-L'en-tête complet est la donnée associée de chaque bloc AES-GCM.
+The whole header is the associated data of every AES-GCM chunk.
 
-## Blocs
+## Chunks
 
-Le corps est une suite de blocs AES-256-GCM. Le clair d'un bloc contient au plus autant d'octets que la taille annoncée. Le dernier bloc peut être plus court, y compris vide. Il y a toujours au moins un bloc : un message vide produit un tag de 16 octets et rien d'autre.
+The body is a sequence of AES-256-GCM chunks. The plaintext of a chunk is at most `chunk size` bytes. The last chunk may be shorter, including empty. There is always at least one chunk: an empty message produces a 16-byte tag and nothing else.
 
-Le tag fait 16 octets. Il suit le chiffré du bloc, comme le prévoit AES-GCM.
+The tag is 16 bytes. It follows the ciphertext of the chunk, as AES-GCM specifies.
 
 ## Nonce
 
-Le nonce fait 12 octets.
+The nonce is 12 bytes.
 
-| Octets | Contenu |
+| Bytes | Contents |
 | --- | --- |
-| 0 à 2 | nuls |
-| 3 à 10 | numéro du bloc, à partir de 0 |
-| 11 | `1` si le bloc est le dernier, sinon `0` |
+| 0 to 2 | zero |
+| 3 to 10 | chunk number, starting at 0 |
+| 11 | `1` if this is the last chunk, otherwise `0` |
 
-Un bloc qui n'est pas marqué comme dernier alors que le fichier s'arrête, un bloc supplémentaire, ou deux blocs échangés, échoue à l'authentification.
+A chunk that is not marked final when the file ends, an extra chunk, or two chunks exchanged with each other, fails authentication. The counter and the final flag are inside the nonce, so they do not need a separate field in the body.
 
-## Clé de message
+## Message key
 
-HKDF-SHA-384, RFC 5869. La sortie fait 32 octets : c'est la clé AES-256.
+HKDF-SHA-384, as in RFC 5869. The output is 32 bytes. That output is the AES-256 key.
 
-Le secret d'entrée est la concaténation, sans séparateur, de :
+The input keying material is the concatenation, with no separator, of:
 
-- 32 octets, le secret partagé ML-KEM ;
-- 48 octets, la coordonnée X du point ECDH P-384.
+- 32 bytes, the ML-KEM shared secret;
+- 48 bytes, the X coordinate of the P-384 ECDH shared point.
 
-Le sel HKDF est le sel de 16 octets porté par l'en-tête.
+The HKDF salt is the 16-byte salt from the header.
 
-Le contexte commence par les sept octets ASCII `sceau v1`. Cinq champs suivent. Chacun est précédé de sa longueur, sur deux octets :
+The info string starts with the seven ASCII bytes `sceau v1`. Five fields follow. Each is preceded by its length as a 16-bit big-endian integer:
 
-1. le nom de la suite, en ASCII ;
-2. le chiffré ML-KEM ;
-3. la clé éphémère P-384 ;
-4. la clé d'encapsulation ML-KEM du destinataire ;
-5. la clé publique P-384 du destinataire.
+1. the suite name, ASCII;
+2. the ML-KEM ciphertext;
+3. the ephemeral P-384 public key;
+4. the recipient ML-KEM encapsulation key;
+5. the recipient P-384 public key.
 
-Les noms de suite font partie du format :
+The suite names are part of the format:
 
-- suite 1 : `MLKEM768+P384+HKDF-SHA384+AES256GCM`
-- suite 2 : `MLKEM1024+P384+HKDF-SHA384+AES256GCM`
+- suite 1: `MLKEM768+P384+HKDF-SHA384+AES256GCM`
+- suite 2: `MLKEM1024+P384+HKDF-SHA384+AES256GCM`
 
-ML-KEM-768 prend une clé d'encapsulation de 1184 octets et produit un chiffré de 1088 octets. ML-KEM-1024 utilise 1568 octets pour les deux. Le secret partagé fait 32 octets dans les deux cas (FIPS 203). La graine secrète ML-KEM, `d` puis `z`, fait 64 octets.
+ML-KEM-768 takes an encapsulation key of 1184 bytes and produces a ciphertext of 1088 bytes. ML-KEM-1024 uses 1568 bytes for both. The shared secret is 32 bytes in both cases (FIPS 203). The ML-KEM private seed, `d` followed by `z`, is 64 bytes.
 
-Un chiffré ML-KEM de la bonne longueur mais par ailleurs invalide ne fait pas échouer la décapsulation : FIPS 203 renvoie alors un autre secret. AES-GCM rejette le fichier.
+An ML-KEM ciphertext of the right length that is otherwise invalid does not make decapsulation fail. FIPS 203 returns a different shared secret instead. AES-GCM then rejects the file.
 
-## Clés
+## Keys
 
-Une clé tient dans un seul bloc PEM. Les octets qui suivent le bloc, une fois les espaces retirés, sont refusés.
+A key is a single PEM block. Bytes after the block, once whitespace is removed, are rejected.
 
-Clé publique, type `SCEAU PUBLIC KEY` :
-
-```
-suite (1 octet), clé d'encapsulation ML-KEM, point P-384 (97 octets)
-```
-
-Clé privée, type `SCEAU PRIVATE KEY` :
+Public key, type `SCEAU PUBLIC KEY`:
 
 ```
-suite (1 octet), graine ML-KEM (64 octets), scalaire P-384 (48 octets)
+suite (1 byte), ML-KEM encapsulation key, P-384 point (97 bytes)
 ```
 
-La clé privée de ce format n'est pas chiffrée.
+Private key, type `SCEAU PRIVATE KEY`:
 
-## Hors du conteneur
+```
+suite (1 byte), ML-KEM seed (64 bytes), P-384 scalar (48 bytes)
+```
 
-Le nom du fichier n'est pas authentifié. Le conteneur ne porte ni signature de l'expéditeur, ni identité, ni date.
+The private key in this format is not encrypted.
+
+## Outside the container
+
+The file name is not authenticated. The container carries no sender signature, no identity, and no timestamp.

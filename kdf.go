@@ -7,19 +7,19 @@ import (
 	"errors"
 )
 
-// Étiquette fixe du contexte HKDF, version 1. Elle fait partie du format.
+// kdfLabel is the fixed HKDF context tag for version 1. It is part of the format.
 const kdfLabel = "sceau v1"
 
-// deriveKey mélange les deux secrets partagés. Le sel est celui de l'en-tête.
-// info lie le nom de la suite, le chiffré ML-KEM, la clé éphémère P-384 et
-// les deux moitiés de la clé publique du destinataire. Chaque champ est
-// précédé de sa longueur sur deux octets, en gros-boutiste.
+// deriveKey mixes the two shared secrets. salt is the header salt.
+// The info string binds the suite name, the ML-KEM ciphertext, the ephemeral
+// P-384 key, and both halves of the recipient public key. Each field is
+// preceded by its length as a 16-bit big-endian integer.
 func deriveKey(s *suite, ssPQ, ssEC, salt, ctPQ, epk, pubPQ, pubEC []byte) ([]byte, error) {
 	if len(ssPQ) != mlkemSSLen || len(ssEC) != p384SSLen {
-		return nil, errors.New("sceau: taille de secret partagé inattendue")
+		return nil, errors.New("sceau: unexpected shared-secret length")
 	}
 	if len(salt) != saltLen {
-		return nil, errors.New("sceau: sel invalide")
+		return nil, errors.New("sceau: invalid salt")
 	}
 	ikm := make([]byte, 0, len(ssPQ)+len(ssEC))
 	ikm = append(ikm, ssPQ...)
@@ -40,7 +40,7 @@ func deriveKey(s *suite, ssPQ, ssEC, salt, ctPQ, epk, pubPQ, pubEC []byte) ([]by
 
 func appendLen16(dst, field []byte) ([]byte, error) {
 	if len(field) > 0xffff {
-		return nil, errors.New("sceau: champ de dérivation trop long")
+		return nil, errors.New("sceau: KDF field too long")
 	}
 	dst = binary.BigEndian.AppendUint16(dst, uint16(len(field)))
 	return append(dst, field...), nil

@@ -1,7 +1,7 @@
-# Politique de sécurité
+# Security policy
 
-`sceau` est un prototype. Il n'a pas eu d'audit indépendant. Ne l'utilisez pas pour des données dont la divulgation ou la perte aurait des conséquences.
+`sceau` is a prototype. It has not had an independent audit. Do not use it for data whose disclosure or loss would matter.
 
-La clé privée est stockée en clair. Ce point est connu ; il est décrit dans le [modèle de menace](docs/menace.md).
+The private key is stored in the clear. That is a known gap, described in the [threat model](docs/threat-model.md). [Design](docs/design.md) lists, field by field, which modifications the container rejects and which attacks succeed without breaking a primitive.
 
-Pour signaler une faille, ouvrez un avis de sécurité privé sur le dépôt. Si les avis privés ne sont pas activés, ouvrez une issue.
+To report a vulnerability, open a private security advisory on the repository. If private advisories are not enabled, open an issue.

@@ -1,13 +1,12 @@
-// Package sceau chiffre des flux pour une clé publique hybride.
+// Package sceau encrypts streams to a hybrid public key.
 //
-// L'échange de clé combine ML-KEM (FIPS 203) et ECDH sur la courbe P-384.
-// HKDF-SHA-384 (RFC 5869) mélange les deux secrets partagés. Le contenu est
-// ensuite chiffré par blocs avec AES-256-GCM. Les primitives viennent de la
-// bibliothèque standard.
+// Key agreement runs ML-KEM (FIPS 203) and ECDH on P-384. HKDF-SHA-384
+// (RFC 5869) mixes the two shared secrets. The payload is then encrypted in
+// chunks with AES-256-GCM. Every primitive comes from the Go standard library.
 //
-// Le format porte un numéro de version et un identifiant de suite. Ajouter
-// une suite ne change pas les fichiers déjà écrits. La disposition des octets
-// est dans docs/format.md du dépôt.
+// The container carries a version and a suite identifier. Adding a suite does
+// not change files already written. Byte layout is specified in docs/format.md.
+// docs/design.md walks through each step and records which modifications fail.
 //
-// Ce module n'a pas été audité.
+// This module has not been audited.
 package sceau

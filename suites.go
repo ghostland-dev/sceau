@@ -4,20 +4,20 @@ import (
 	"crypto/mlkem"
 )
 
-// Identifiants de suite écrits dans l'en-tête. Un identifiant attribué ne
-// change pas : une suite nouvelle en reçoit un autre.
+// Suite identifiers written into the header. An assigned identifier does not
+// change: a new suite receives a new one.
 const (
-	// SuiteMLKEM768P384 : ML-KEM-768, ECDH P-384, HKDF-SHA-384, AES-256-GCM.
+	// SuiteMLKEM768P384 is ML-KEM-768, ECDH P-384, HKDF-SHA-384, AES-256-GCM.
 	SuiteMLKEM768P384 byte = 1
-	// SuiteMLKEM1024P384 : ML-KEM-1024, ECDH P-384, HKDF-SHA-384, AES-256-GCM.
+	// SuiteMLKEM1024P384 is ML-KEM-1024, ECDH P-384, HKDF-SHA-384, AES-256-GCM.
 	SuiteMLKEM1024P384 byte = 2
 )
 
 type suite struct {
 	id    byte
 	name  string
-	ekLen int // taille de la clé d'encapsulation ML-KEM
-	ctLen int // taille du chiffré ML-KEM
+	ekLen int // ML-KEM encapsulation key length
+	ctLen int // ML-KEM ciphertext length
 
 	newKey func() (seed, ek []byte, err error)
 	ekFrom func(seed []byte) (ek []byte, err error)

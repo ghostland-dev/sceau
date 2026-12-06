@@ -1,4 +1,4 @@
-// Command sceau chiffre des fichiers pour une clé publique hybride.
+// Command sceau encrypts files to a hybrid public key.
 package main
 
 import (
@@ -12,7 +12,7 @@ import (
 	"github.com/ghostland-dev/sceau"
 )
 
-const version = "0.1.0"
+const version = "0.1.1"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -36,27 +36,27 @@ func main() {
 
 func exit(err error) {
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "erreur:", err)
+		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
 }
 
 func usage() {
-	fmt.Fprint(os.Stderr, `usage: sceau <commande> [arguments]
+	fmt.Fprint(os.Stderr, `usage: sceau <command> [arguments]
 
-Commandes :
-  keygen     génère une paire de clés
-  encrypt    chiffre pour une clé publique
-  decrypt    déchiffre avec une clé privée
-  version    affiche la version
+Commands:
+  keygen     generate a key pair
+  encrypt    encrypt to a public key
+  decrypt    decrypt with a private key
+  version    print the version
 
-  sceau keygen [-suite 1|2] -out préfixe
-  sceau encrypt -pub fichier.pub [-in fichier] [-out fichier]
-  sceau decrypt -key fichier.key [-in fichier] [-out fichier]
+  sceau keygen [-suite 1|2] -out prefix
+  sceau encrypt -pub file.pub [-in file] [-out file]
+  sceau decrypt -key file.key [-in file] [-out file]
 
-La suite 1, par défaut, est ML-KEM-768 et ECDH P-384.
-La suite 2 est ML-KEM-1024 et ECDH P-384.
-Sans -in ni -out, sceau lit l'entrée standard et écrit sur la sortie standard.
+Suite 1, the default, is ML-KEM-768 and ECDH P-384.
+Suite 2 is ML-KEM-1024 and ECDH P-384.
+Without -in or -out, sceau reads standard input or writes standard output.
 `)
 	os.Exit(2)
 }
@@ -65,29 +65,29 @@ func parseFlags(fs *flag.FlagSet, args []string, help string) error {
 	fs.SetOutput(io.Discard)
 	if err := fs.Parse(args); err != nil {
 		if !errors.Is(err, flag.ErrHelp) {
-			fmt.Fprintln(os.Stderr, "erreur:", err)
+			fmt.Fprintln(os.Stderr, "error:", err)
 		}
 		fmt.Fprint(os.Stderr, help)
 		os.Exit(2)
 	}
 	if fs.NArg() != 0 {
-		return errors.New("argument inattendu")
+		return errors.New("unexpected argument")
 	}
 	return nil
 }
 
 func cmdKeygen(args []string) error {
 	fs := flag.NewFlagSet("keygen", flag.ContinueOnError)
-	suite := fs.Int("suite", int(sceau.SuiteMLKEM768P384), "suite, 1 ou 2")
-	out := fs.String("out", "", "préfixe des fichiers de clés")
-	if err := parseFlags(fs, args, "usage: sceau keygen [-suite 1|2] -out préfixe\n"); err != nil {
+	suite := fs.Int("suite", int(sceau.SuiteMLKEM768P384), "suite, 1 or 2")
+	out := fs.String("out", "", "prefix of the key files")
+	if err := parseFlags(fs, args, "usage: sceau keygen [-suite 1|2] -out prefix\n"); err != nil {
 		return err
 	}
 	if *out == "" {
-		return errors.New("-out est requis")
+		return errors.New("-out is required")
 	}
 	if *suite < 0 || *suite > 255 {
-		return fmt.Errorf("suite inconnue %d", *suite)
+		return fmt.Errorf("unknown suite %d", *suite)
 	}
 	priv, pub, err := sceau.GenerateKey(byte(*suite))
 	if err != nil {
@@ -107,14 +107,14 @@ func cmdKeygen(args []string) error {
 
 func cmdEncrypt(args []string) error {
 	fs := flag.NewFlagSet("encrypt", flag.ContinueOnError)
-	pubPath := fs.String("pub", "", "clé publique")
-	in := fs.String("in", "", "fichier d'entrée")
-	out := fs.String("out", "", "fichier de sortie")
-	if err := parseFlags(fs, args, "usage: sceau encrypt -pub fichier.pub [-in fichier] [-out fichier]\n"); err != nil {
+	pubPath := fs.String("pub", "", "public key")
+	in := fs.String("in", "", "input file")
+	out := fs.String("out", "", "output file")
+	if err := parseFlags(fs, args, "usage: sceau encrypt -pub file.pub [-in file] [-out file]\n"); err != nil {
 		return err
 	}
 	if *pubPath == "" {
-		return errors.New("-pub est requis")
+		return errors.New("-pub is required")
 	}
 	kb, err := os.ReadFile(*pubPath)
 	if err != nil {
@@ -131,14 +131,14 @@ func cmdEncrypt(args []string) error {
 
 func cmdDecrypt(args []string) error {
 	fs := flag.NewFlagSet("decrypt", flag.ContinueOnError)
-	keyPath := fs.String("key", "", "clé privée")
-	in := fs.String("in", "", "fichier d'entrée")
-	out := fs.String("out", "", "fichier de sortie")
-	if err := parseFlags(fs, args, "usage: sceau decrypt -key fichier.key [-in fichier] [-out fichier]\n"); err != nil {
+	keyPath := fs.String("key", "", "private key")
+	in := fs.String("in", "", "input file")
+	out := fs.String("out", "", "output file")
+	if err := parseFlags(fs, args, "usage: sceau decrypt -key file.key [-in file] [-out file]\n"); err != nil {
 		return err
 	}
 	if *keyPath == "" {
-		return errors.New("-key est requis")
+		return errors.New("-key is required")
 	}
 	kb, err := os.ReadFile(*keyPath)
 	if err != nil {
@@ -159,7 +159,7 @@ func withIO(inPath, outPath string, fn func(io.Reader, io.Writer) error) error {
 		return err
 	}
 	if same {
-		return errors.New("entrée et sortie désignent le même fichier")
+		return errors.New("input and output are the same file")
 	}
 	var in io.Reader = os.Stdin
 	var closeIn func() error
@@ -250,7 +250,7 @@ func writeNew(path string, data []byte, mode os.FileMode) error {
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 	if err != nil {
 		if os.IsExist(err) {
-			return fmt.Errorf("%s existe déjà", path)
+			return fmt.Errorf("%s already exists", path)
 		}
 		return err
 	}

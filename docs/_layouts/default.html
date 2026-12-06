@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,23 +8,24 @@
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
 </head>
 <body>
-  <a class="skip" href="#contenu">Aller au contenu</a>
+  <a class="skip" href="#content">Skip to content</a>
   <header class="top">
     <a class="mark" href="{{ '/' | relative_url }}">sceau</a>
     <nav aria-label="Documentation">
       <ul>
-        <li><a href="{{ '/utilisation.html' | relative_url }}"{% if page.path == "utilisation.md" %} aria-current="page"{% endif %}>Utilisation</a></li>
+        <li><a href="{{ '/usage.html' | relative_url }}"{% if page.path == "usage.md" %} aria-current="page"{% endif %}>Usage</a></li>
         <li><a href="{{ '/format.html' | relative_url }}"{% if page.path == "format.md" %} aria-current="page"{% endif %}>Format</a></li>
-        <li><a href="{{ '/menace.html' | relative_url }}"{% if page.path == "menace.md" %} aria-current="page"{% endif %}>Modèle de menace</a></li>
-        <li><a href="{{ '/feuille-de-route.html' | relative_url }}"{% if page.path == "feuille-de-route.md" %} aria-current="page"{% endif %}>Feuille de route</a></li>
+        <li><a href="{{ '/design.html' | relative_url }}"{% if page.path == "design.md" %} aria-current="page"{% endif %}>Design</a></li>
+        <li><a href="{{ '/threat-model.html' | relative_url }}"{% if page.path == "threat-model.md" %} aria-current="page"{% endif %}>Threat model</a></li>
+        <li><a href="{{ '/roadmap.html' | relative_url }}"{% if page.path == "roadmap.md" %} aria-current="page"{% endif %}>Roadmap</a></li>
       </ul>
     </nav>
   </header>
-  <main id="contenu">
+  <main id="content">
     {{ content }}
   </main>
   <footer>
-    <p>Prototype, non audité. <a href="https://github.com/ghostland-dev/sceau">Code source</a>. Licence MIT.</p>
+    <p>Unaudited prototype. <a href="https://github.com/ghostland-dev/sceau">Source</a>. MIT License.</p>
   </footer>
 </body>
 </html>

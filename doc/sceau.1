@@ -1,82 +1,82 @@
-.TH SCEAU 1 "2026" "sceau 0.1.0" "Commandes"
-.SH NOM
-sceau \- chiffrer un fichier pour une clé publique hybride
+.TH SCEAU 1 "2026" "sceau 0.1.1" "User Commands"
+.SH NAME
+sceau \- encrypt a file to a hybrid public key
 .SH SYNOPSIS
 .B sceau keygen
 [\fB\-suite\fR \fI1|2\fR]
 .B \-out
-.I préfixe
+.I prefix
 .br
 .B sceau encrypt
 .B \-pub
-.I clé.pub
-[\fB\-in\fR \fIfichier\fR]
-[\fB\-out\fR \fIfichier\fR]
+.I key.pub
+[\fB\-in\fR \fIfile\fR]
+[\fB\-out\fR \fIfile\fR]
 .br
 .B sceau decrypt
 .B \-key
-.I clé.key
-[\fB\-in\fR \fIfichier\fR]
-[\fB\-out\fR \fIfichier\fR]
+.I key.key
+[\fB\-in\fR \fIfile\fR]
+[\fB\-out\fR \fIfile\fR]
 .br
 .B sceau version
 .SH DESCRIPTION
 .B sceau
-chiffre un flux pour la clé publique d'un destinataire. L'échange de clé
-combine ML-KEM et ECDH sur P-384. Le contenu est chiffré par blocs avec
-AES-256-GCM.
+encrypts a stream to a recipient's public key. Key agreement combines ML-KEM
+and ECDH on P-384. The payload is encrypted in chunks with AES-256-GCM.
 .PP
-La suite 1, valeur par défaut, utilise ML-KEM-768. La suite 2 utilise
-ML-KEM-1024. Les deux utilisent ECDH P-384, HKDF-SHA-384 et AES-256-GCM.
+Suite 1, the default, uses ML-KEM-768. Suite 2 uses ML-KEM-1024. Both use
+ECDH P-384, HKDF-SHA-384, and AES-256-GCM.
 .PP
-Ce programme est un prototype. Il n'a pas été audité.
+This program is a prototype. It has not been audited.
 .SH OPTIONS
 .TP
 .BR \-suite " " \fI1|2\fR
-Suite utilisée par
+Suite selected by
 .BR keygen .
 .TP
-.BI \-out " préfixe ou fichier"
-Pour
+.BI \-out " prefix or file"
+For
 .BR keygen ,
-préfixe de
-.I préfixe.key
-et
-.IR préfixe.pub .
-Pour
+prefix of
+.I prefix.key
+and
+.IR prefix.pub .
+For
 .B encrypt
-et
+and
 .BR decrypt ,
-fichier de sortie. Sans cette option, le résultat va sur la sortie standard.
+the output file. Without this option the result goes to standard output.
 .TP
-.BI \-pub " fichier"
-Clé publique, exigée par
+.BI \-pub " file"
+Public key. Required by
 .BR encrypt .
 .TP
-.BI \-key " fichier"
-Clé privée, exigée par
+.BI \-key " file"
+Private key. Required by
 .BR decrypt .
 .TP
-.BI \-in " fichier"
-Fichier d'entrée. Sans cette option,
+.BI \-in " file"
+Input file. Without this option,
 .B sceau
-lit l'entrée standard.
-.SH FICHIERS
-Les clés sont des blocs PEM. La clé privée n'est pas chiffrée.
+reads standard input.
+.SH FILES
+Keys are PEM blocks. The private key is not encrypted.
 .B keygen
-crée la clé privée avec les permissions 0600 et la clé publique avec les
-permissions 0644. La commande refuse d'écraser un fichier de clé existant.
+creates the private key with mode 0600 and the public key with mode 0644.
+It refuses to overwrite an existing key file.
 .PP
-Lorsqu'un fichier de sortie est demandé,
+When an output file is requested,
 .B encrypt
-et
+and
 .B decrypt
-écrivent d'abord un fichier temporaire dans le même répertoire, puis le
-renomment. En cas d'échec, le fichier de destination n'est pas remplacé.
-.SH "CODES DE RETOUR"
-0 si l'opération réussit, 1 si elle échoue, 2 si la commande ou les arguments
-sont incorrects.
-.SH "VOIR AUSSI"
-La spécification du format est le fichier
-.I docs/format.md
-des sources.
+write a temporary file in the same directory and rename it only after
+success. On failure the destination is left unchanged.
+.SH "EXIT STATUS"
+0 on success, 1 if the operation fails, 2 if the command or the arguments
+are wrong.
+.SH "SEE ALSO"
+The byte layout is
+.IR docs/format.md .
+The field-by-field analysis is
+.IR docs/design.md .

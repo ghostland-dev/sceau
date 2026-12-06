@@ -63,24 +63,24 @@ func TestCLIRoundTrip(t *testing.T) {
 	key := prefix + ".key"
 	pub := prefix + ".pub"
 	if mode(t, key) != 0o600 {
-		t.Fatalf("clé privée %o", mode(t, key))
+		t.Fatalf("private key mode %o", mode(t, key))
 	}
 	if mode(t, pub) != 0o644 {
-		t.Fatalf("clé publique %o", mode(t, pub))
+		t.Fatalf("public key mode %o", mode(t, pub))
 	}
 	before, err := os.ReadFile(key)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := exec.Command(bin(t), "keygen", "-out", prefix).Run(); err == nil {
-		t.Fatal("la seconde génération a écrasé la clé")
+		t.Fatal("second keygen overwrote the key")
 	}
 	after, err := os.ReadFile(key)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(before, after) {
-		t.Fatal("clé privée modifiée")
+		t.Fatal("private key changed")
 	}
 
 	plain := []byte("document\n")
@@ -108,10 +108,10 @@ func TestCLIRoundTrip(t *testing.T) {
 	outPath := filepath.Join(dir, "doc")
 	cmd := exec.Command(bin(t), "decrypt", "-key", key, "-in", ctPath, "-out", outPath)
 	if err := cmd.Run(); err == nil {
-		t.Fatal("fichier altéré accepté")
+		t.Fatal("altered file accepted")
 	}
 	if _, err := os.Stat(outPath); !os.IsNotExist(err) {
-		t.Fatal("une sortie partielle a été laissée", err)
+		t.Fatal("partial output was left behind", err)
 	}
 
 	src := filepath.Join(dir, "src")
@@ -120,14 +120,14 @@ func TestCLIRoundTrip(t *testing.T) {
 	}
 	same := exec.Command(bin(t), "encrypt", "-pub", pub, "-in", src, "-out", src)
 	if err := same.Run(); err == nil {
-		t.Fatal("entrée et sortie identiques acceptées")
+		t.Fatal("identical input and output accepted")
 	}
 	left, err := os.ReadFile(src)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(left, plain) {
-		t.Fatal("le fichier source a été modifié")
+		t.Fatal("source file was modified")
 	}
 }
 
@@ -138,11 +138,11 @@ func TestCLIVersionAndUsage(t *testing.T) {
 	}
 	cmd := exec.Command(bin(t))
 	if err := cmd.Run(); err == nil {
-		t.Fatal("sans commande, le statut aurait dû être non nul")
+		t.Fatal("missing command should fail")
 	}
 	cmd = exec.Command(bin(t), "keygen", "-suite", "9", "-out", filepath.Join(t.TempDir(), "x"))
 	if err := cmd.Run(); err == nil {
-		t.Fatal("suite 9 acceptée")
+		t.Fatal("suite 9 accepted")
 	}
 }
 

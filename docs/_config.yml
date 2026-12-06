@@ -1,11 +1,12 @@
 title: sceau
-description: "Chiffrement de fichiers hybride, ML-KEM et ECDH P-384."
-lang: fr
+description: "Hybrid file encryption: ML-KEM and ECDH P-384."
+lang: en
 url: "https://ghostland-dev.github.io"
 baseurl: "/sceau"
 markdown: kramdown
 plugins:
   - jekyll-relative-links
+  - jekyll-redirect-from
 relative_links:
   enabled: true
   collections: false

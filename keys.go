@@ -14,27 +14,27 @@ const (
 	pemPrivate = "SCEAU PRIVATE KEY"
 )
 
-// PublicKey est la clé publique hybride, ML-KEM puis ECDH P-384.
+// PublicKey is the hybrid public key: ML-KEM encapsulation key, then P-384.
 type PublicKey struct {
 	Suite byte
 	PQ    []byte
 	EC    []byte
 }
 
-// PrivateKey est la clé privée hybride.
-// PQSeed est la graine ML-KEM de 64 octets (d || z, FIPS 203).
-// L'encodage PEM de cette clé n'est pas chiffré.
+// PrivateKey is the hybrid private key.
+// PQSeed is the 64-byte ML-KEM seed (d || z, FIPS 203).
+// The PEM encoding of this key is not encrypted.
 type PrivateKey struct {
 	Suite  byte
 	PQSeed []byte
 	EC     []byte
 }
 
-// GenerateKey crée une paire de clés pour la suite demandée.
+// GenerateKey creates a key pair for the requested suite.
 func GenerateKey(suiteID byte) (*PrivateKey, *PublicKey, error) {
 	s, ok := suites[suiteID]
 	if !ok {
-		return nil, nil, fmt.Errorf("sceau: suite inconnue %d", suiteID)
+		return nil, nil, fmt.Errorf("sceau: unknown suite %d", suiteID)
 	}
 	seed, ek, err := s.newKey()
 	if err != nil {
@@ -48,14 +48,14 @@ func GenerateKey(suiteID byte) (*PrivateKey, *PublicKey, error) {
 		&PublicKey{Suite: suiteID, PQ: ek, EC: ecPriv.PublicKey().Bytes()}, nil
 }
 
-// Public recalcule la clé publique à partir de la clé privée.
+// Public recomputes the public key from the private key.
 func (k *PrivateKey) Public() (*PublicKey, error) {
 	s, ok := suites[k.Suite]
 	if !ok {
-		return nil, fmt.Errorf("sceau: suite inconnue %d", k.Suite)
+		return nil, fmt.Errorf("sceau: unknown suite %d", k.Suite)
 	}
 	if len(k.PQSeed) != mlkemSeedLen || len(k.EC) != p384PrivLen {
-		return nil, errors.New("sceau: clé privée invalide")
+		return nil, errors.New("sceau: invalid private key")
 	}
 	ek, err := s.ekFrom(k.PQSeed)
 	if err != nil {
@@ -68,7 +68,7 @@ func (k *PrivateKey) Public() (*PublicKey, error) {
 	return &PublicKey{Suite: k.Suite, PQ: ek, EC: ecPriv.PublicKey().Bytes()}, nil
 }
 
-// MarshalPublic encode la clé publique en PEM.
+// MarshalPublic encodes the public key as PEM.
 func MarshalPublic(p *PublicKey) []byte {
 	b := make([]byte, 1+len(p.PQ)+len(p.EC))
 	b[0] = p.Suite
@@ -77,7 +77,7 @@ func MarshalPublic(p *PublicKey) []byte {
 	return pem.EncodeToMemory(&pem.Block{Type: pemPublic, Bytes: b})
 }
 
-// MarshalPrivate encode la clé privée en PEM, sans chiffrement.
+// MarshalPrivate encodes the private key as PEM, without encryption.
 func MarshalPrivate(k *PrivateKey) []byte {
 	b := make([]byte, 1+len(k.PQSeed)+len(k.EC))
 	b[0] = k.Suite
@@ -86,7 +86,7 @@ func MarshalPrivate(k *PrivateKey) []byte {
 	return pem.EncodeToMemory(&pem.Block{Type: pemPrivate, Bytes: b})
 }
 
-// ParsePublic décode une clé publique PEM.
+// ParsePublic decodes a PEM public key.
 func ParsePublic(data []byte) (*PublicKey, error) {
 	body, err := pemBody(data, pemPublic)
 	if err != nil {
@@ -94,10 +94,10 @@ func ParsePublic(data []byte) (*PublicKey, error) {
 	}
 	s, ok := suites[body[0]]
 	if !ok {
-		return nil, fmt.Errorf("sceau: suite inconnue %d", body[0])
+		return nil, fmt.Errorf("sceau: unknown suite %d", body[0])
 	}
 	if len(body) != 1+s.ekLen+p384PubLen {
-		return nil, errors.New("sceau: taille de clé publique invalide")
+		return nil, errors.New("sceau: invalid public key length")
 	}
 	pub := &PublicKey{
 		Suite: s.id,
@@ -105,12 +105,12 @@ func ParsePublic(data []byte) (*PublicKey, error) {
 		EC:    bytes.Clone(body[1+s.ekLen:]),
 	}
 	if _, err := ecdh.P384().NewPublicKey(pub.EC); err != nil {
-		return nil, fmt.Errorf("sceau: point P-384 invalide: %w", err)
+		return nil, fmt.Errorf("sceau: invalid P-384 point: %w", err)
 	}
 	return pub, nil
 }
 
-// ParsePrivate décode une clé privée PEM.
+// ParsePrivate decodes a PEM private key.
 func ParsePrivate(data []byte) (*PrivateKey, error) {
 	body, err := pemBody(data, pemPrivate)
 	if err != nil {
@@ -118,10 +118,10 @@ func ParsePrivate(data []byte) (*PrivateKey, error) {
 	}
 	s, ok := suites[body[0]]
 	if !ok {
-		return nil, fmt.Errorf("sceau: suite inconnue %d", body[0])
+		return nil, fmt.Errorf("sceau: unknown suite %d", body[0])
 	}
 	if len(body) != 1+mlkemSeedLen+p384PrivLen {
-		return nil, errors.New("sceau: taille de clé privée invalide")
+		return nil, errors.New("sceau: invalid private key length")
 	}
 	k := &PrivateKey{
 		Suite:  s.id,
@@ -129,7 +129,7 @@ func ParsePrivate(data []byte) (*PrivateKey, error) {
 		EC:     bytes.Clone(body[1+mlkemSeedLen:]),
 	}
 	if _, err := k.Public(); err != nil {
-		return nil, fmt.Errorf("sceau: clé privée corrompue: %w", err)
+		return nil, fmt.Errorf("sceau: corrupt private key: %w", err)
 	}
 	return k, nil
 }
@@ -137,10 +137,10 @@ func ParsePrivate(data []byte) (*PrivateKey, error) {
 func pemBody(data []byte, typ string) ([]byte, error) {
 	blk, rest := pem.Decode(data)
 	if blk == nil || blk.Type != typ || len(blk.Bytes) < 1 {
-		return nil, errors.New("sceau: clé PEM invalide")
+		return nil, errors.New("sceau: invalid PEM key")
 	}
 	if len(bytes.TrimSpace(rest)) != 0 {
-		return nil, errors.New("sceau: données après le bloc PEM")
+		return nil, errors.New("sceau: data after the PEM block")
 	}
 	return blk.Bytes, nil
 }
