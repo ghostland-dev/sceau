@@ -1,4 +1,4 @@
-.PHONY: test vet fmt build example integration image
+.PHONY: test vet fmt build example integration image dist
 
 test:
 	go test ./...
@@ -20,3 +20,6 @@ integration: build
 
 image:
 	docker build -t sceau .
+
+dist:
+	sh scripts/dist.sh

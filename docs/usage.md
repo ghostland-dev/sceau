@@ -71,6 +71,18 @@ The suffix `.sceau` is a convention. The format is recognized by the magic `SCEA
 
 `sceau version` writes the version number to standard output.
 
+## Prebuilt binaries
+
+Linux, macOS, and Windows are built, each for amd64 and arm64. 32-bit systems are not.
+
+```
+make dist
+```
+
+This writes `dist/sceau_<version>_<os>_<arch>.tar.gz` (`.zip` on Windows) and `dist/SHA256SUMS`. A tag `v<version>` publishes the same files on the [release page](https://github.com/ghostland-dev/sceau/releases). The version printed by `sceau version` is the tag without the leading `v`.
+
+Check the checksum before running a binary you did not compile.
+
 ## Test
 
 ```

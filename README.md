@@ -20,6 +20,8 @@ go build -o sceau ./cmd/sceau
 go install github.com/ghostland-dev/sceau/cmd/sceau@v0.1.1
 ```
 
+`make dist` builds archives for Linux, macOS, and Windows (amd64 and arm64) into `dist/`. A release tag publishes those archives.
+
 ## Commands
 
 ```

@@ -1,5 +1,6 @@
 /sceau
 /bin/
+/dist/
 *.exe
 *.test
 *.out
