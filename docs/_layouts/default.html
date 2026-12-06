@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.path == "index.md" %}sceau{% else %}{{ page.title }} · sceau{% endif %}</title>
+  <meta name="description" content="{{ page.description | default: site.description | escape }}">
+  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="top">
+    <a class="mark" href="{{ '/' | relative_url }}">sceau</a>
+    <nav aria-label="Documentation">
+      <ul>
+        <li><a href="{{ '/utilisation.html' | relative_url }}"{% if page.path == "utilisation.md" %} aria-current="page"{% endif %}>Utilisation</a></li>
+        <li><a href="{{ '/format.html' | relative_url }}"{% if page.path == "format.md" %} aria-current="page"{% endif %}>Format</a></li>
+        <li><a href="{{ '/menace.html' | relative_url }}"{% if page.path == "menace.md" %} aria-current="page"{% endif %}>Modèle de menace</a></li>
+        <li><a href="{{ '/feuille-de-route.html' | relative_url }}"{% if page.path == "feuille-de-route.md" %} aria-current="page"{% endif %}>Feuille de route</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="contenu">
+    {{ content }}
+  </main>
+  <footer>
+    <p>Prototype, non audité. <a href="https://github.com/ghostland-dev/sceau">Code source</a>. Licence MIT.</p>
+  </footer>
+</body>
+</html>

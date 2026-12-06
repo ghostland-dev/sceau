@@ -1,0 +1,25 @@
+title: sceau
+description: "Chiffrement de fichiers hybride, ML-KEM et ECDH P-384."
+lang: fr
+url: "https://ghostland-dev.github.io"
+baseurl: "/sceau"
+markdown: kramdown
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false
+kramdown:
+  input: GFM
+  hard_wrap: false
+  syntax_highlighter_opts:
+    disable: true
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor

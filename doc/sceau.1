@@ -1,0 +1,82 @@
+.TH SCEAU 1 "2026" "sceau 0.1.0" "Commandes"
+.SH NOM
+sceau \- chiffrer un fichier pour une clé publique hybride
+.SH SYNOPSIS
+.B sceau keygen
+[\fB\-suite\fR \fI1|2\fR]
+.B \-out
+.I préfixe
+.br
+.B sceau encrypt
+.B \-pub
+.I clé.pub
+[\fB\-in\fR \fIfichier\fR]
+[\fB\-out\fR \fIfichier\fR]
+.br
+.B sceau decrypt
+.B \-key
+.I clé.key
+[\fB\-in\fR \fIfichier\fR]
+[\fB\-out\fR \fIfichier\fR]
+.br
+.B sceau version
+.SH DESCRIPTION
+.B sceau
+chiffre un flux pour la clé publique d'un destinataire. L'échange de clé
+combine ML-KEM et ECDH sur P-384. Le contenu est chiffré par blocs avec
+AES-256-GCM.
+.PP
+La suite 1, valeur par défaut, utilise ML-KEM-768. La suite 2 utilise
+ML-KEM-1024. Les deux utilisent ECDH P-384, HKDF-SHA-384 et AES-256-GCM.
+.PP
+Ce programme est un prototype. Il n'a pas été audité.
+.SH OPTIONS
+.TP
+.BR \-suite " " \fI1|2\fR
+Suite utilisée par
+.BR keygen .
+.TP
+.BI \-out " préfixe ou fichier"
+Pour
+.BR keygen ,
+préfixe de
+.I préfixe.key
+et
+.IR préfixe.pub .
+Pour
+.B encrypt
+et
+.BR decrypt ,
+fichier de sortie. Sans cette option, le résultat va sur la sortie standard.
+.TP
+.BI \-pub " fichier"
+Clé publique, exigée par
+.BR encrypt .
+.TP
+.BI \-key " fichier"
+Clé privée, exigée par
+.BR decrypt .
+.TP
+.BI \-in " fichier"
+Fichier d'entrée. Sans cette option,
+.B sceau
+lit l'entrée standard.
+.SH FICHIERS
+Les clés sont des blocs PEM. La clé privée n'est pas chiffrée.
+.B keygen
+crée la clé privée avec les permissions 0600 et la clé publique avec les
+permissions 0644. La commande refuse d'écraser un fichier de clé existant.
+.PP
+Lorsqu'un fichier de sortie est demandé,
+.B encrypt
+et
+.B decrypt
+écrivent d'abord un fichier temporaire dans le même répertoire, puis le
+renomment. En cas d'échec, le fichier de destination n'est pas remplacé.
+.SH "CODES DE RETOUR"
+0 si l'opération réussit, 1 si elle échoue, 2 si la commande ou les arguments
+sont incorrects.
+.SH "VOIR AUSSI"
+La spécification du format est le fichier
+.I docs/format.md
+des sources.
